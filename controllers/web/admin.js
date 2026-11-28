@@ -2,6 +2,7 @@ const createError = require('http-errors');
 const productService = require('../../services/product.service');
 const variantService = require('../../services/variant.service');
 const { Product } = require('../../models/sql');
+const inventoryService = require('../../services/inventory.service');
 
 // placeholder para pantallas del panel sin dueno asignado todavia
 function comingSoon(req, res) {
@@ -192,6 +193,99 @@ async function productsDelete(req, res, next) {
   }
 }
 
+// calcula el disponible en el servidor
+function inventoryRows(items) {
+  return items.map((item) => ({
+    variantId: item.variantId,
+    sku: item.variant ? item.variant.sku : '',
+    product: item.variant && item.variant.product
+      ? item.variant.product.name
+      : '',
+    stock: item.stock,
+    reserved: item.reserved,
+    available: Math.max(0, item.stock - item.reserved)
+  }));
+}
+
+async function renderInventory(req, res, status, extra) {
+  const items = await inventoryService.listWithVariant();
+
+  res.status(status).render('admin/inventory/index', {
+    title: req.__('admin.inventory.title'),
+    pageTitle: req.__('admin.inventory.heading'),
+    description: req.__('admin.inventory.description'),
+    rows: inventoryRows(items),
+    editing: null,
+    errors: {},
+    values: {},
+    ...extra
+  });
+}
+
+async function inventoryIndex(req, res, next) {
+  try {
+    await renderInventory(req, res, 200, {});
+  } catch (err) {
+    next(err);
+  }
+}
+
+function isNonNegativeInt(value) {
+  return /^\d+$/.test(value)
+    && Number.isSafeInteger(Number(value));
+}
+
+async function inventoryUpdate(req, res, next) {
+  try {
+    const variantId = parseId(req.params.variantId);
+    const inventory = variantId
+      && await inventoryService.findByVariantId(variantId);
+
+    if (!inventory) return next(createError(404));
+
+    const values = {
+      stock: String(req.body.stock ?? '').trim(),
+      reserved: String(req.body.reserved ?? '').trim()
+    };
+
+    const errors = {};
+
+    if (!isNonNegativeInt(values.stock)) {
+      errors.stock = req.__('admin.inventory.errors.stock');
+    }
+
+    if (!isNonNegativeInt(values.reserved)) {
+      errors.reserved = req.__('admin.inventory.errors.reserved');
+    }
+
+    if (
+      !errors.stock
+      && !errors.reserved
+      && Number(values.reserved) > Number(values.stock)
+    ) {
+      errors.reserved = req.__('admin.inventory.errors.reservedOverStock');
+    }
+
+    if (Object.keys(errors).length) {
+      return await renderInventory(req, res, 400, {
+        editing: variantId,
+        errors,
+        values
+      });
+    }
+
+    await inventory.update({
+      stock: Number(values.stock),
+      reserved: Number(values.reserved)
+    });
+
+    res.flash('success', req.__('admin.inventory.updated'));
+    res.redirect('/admin/inventory');
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   comingSoon,
   productsIndex,
@@ -199,5 +293,7 @@ module.exports = {
   productsCreate,
   productsEdit,
   productsUpdate,
-  productsDelete
+  productsDelete,
+  inventoryIndex,
+  inventoryUpdate
 };

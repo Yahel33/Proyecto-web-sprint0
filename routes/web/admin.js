@@ -23,9 +23,9 @@ router.post('/products/:id/delete', authorize('products', 'delete', 'any'), cont
 // sin dueno asignado todavia
 router.get('/variants', authorize('variants', 'read', 'any'), controller.comingSoon);
 
-// Yahel: F10 inventario
-router.get('/inventory', authorize('inventory', 'read', 'any'), controller.comingSoon);
-
+// F10 inventario
+router.get('/inventory', authorize('inventory', 'read', 'any'), controller.inventoryIndex);
+router.post('/inventory/:variantId', authorize('inventory', 'update', 'any'), controller.inventoryUpdate);
 // sin dueno asignado todavia
 router.get('/orders', authorize('orders', 'read', 'any'), controller.comingSoon);
 router.get('/customers', authorize('customers', 'read', 'any'), controller.comingSoon);

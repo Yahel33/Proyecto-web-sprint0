@@ -1,0 +1,50 @@
+extends ../../layouts/admin
+include ../../mixins/table
+
+block content
+  p.tiny= __('admin.inventory.hint')
+
+  +table([__('admin.inventory.cols.sku'), __('admin.inventory.cols.product'), __('admin.inventory.cols.stock'), __('admin.inventory.cols.reserved'), __('admin.inventory.cols.available'), ''], rows)
+    each row in rows
+      - var isEditing = editing === row.variantId
+      tr
+        td
+          code= row.sku
+        td= row.product
+
+        if can('inventory', 'update', 'any')
+          td(colspan=2)
+            form.d-flex.gap-2.align-items-start(id=`inv-${row.variantId}`, method='POST', action=`/admin/inventory/${row.variantId}`, novalidate)
+              div
+                input.form-control.form-control-sm(
+                  type='number'
+                  name='stock'
+                  min='0'
+                  step='1'
+                  aria-label=__('admin.inventory.cols.stock')
+                  value=isEditing ? values.stock : row.stock
+                  class=isEditing && errors.stock ? 'is-invalid' : ''
+                )
+                if isEditing && errors.stock
+                  .invalid-feedback= errors.stock
+
+              div
+                input.form-control.form-control-sm(
+                  type='number'
+                  name='reserved'
+                  min='0'
+                  step='1'
+                  aria-label=__('admin.inventory.cols.reserved')
+                  value=isEditing ? values.reserved : row.reserved
+                  class=isEditing && errors.reserved ? 'is-invalid' : ''
+                )
+                if isEditing && errors.reserved
+                  .invalid-feedback= errors.reserved
+        else
+          td= row.stock
+          td= row.reserved
+
+        td= row.available
+        td
+          if can('inventory', 'update', 'any')
+            button.btn.btn-sm.btn-outline-dark(type='submit', form=`inv-${row.variantId}`)= __('admin.inventory.adjust')

@@ -19,7 +19,10 @@ jest.mock('../services/variant.service', () => ({
   countByProduct: jest.fn()
 }));
 
-jest.mock('../services/inventory.service', () => ({}));
+jest.mock('../services/inventory.service', () => ({
+  listWithVariant: jest.fn(),
+  findByVariantId: jest.fn()
+}));
 
 const jwt = require('jsonwebtoken');
 const config = require('config');
@@ -30,6 +33,7 @@ const productService = require('../services/product.service');
 const variantService = require('../services/variant.service');
 const es = require('../locales/es.json');
 const en = require('../locales/en.json');
+const inventoryService = require('../services/inventory.service');
 
 function token() {
   return jwt.sign({ sub: '1' }, config.get('jwt.secret'), {
@@ -327,6 +331,219 @@ describe('F8 administracion de productos', () => {
     expect(res.status).toBe(200);
     expect(res.text).toContain('&lt;script&gt;');
     expect(res.text).not.toContain('<script>alert(1)</script>');
+
+    for (const secret of [
+      'password_hash',
+      'salt_key',
+      'hash-super-secreto',
+      'salt-super-secreto'
+    ]) {
+      expect(res.text).not.toContain(secret);
+    }
+  });
+});
+
+describe('F10 administracion de inventario', () => {
+  let updateInventory;
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+
+    withPermissions([
+      'inventory:read:any',
+      'inventory:update:any'
+    ]);
+
+    updateInventory = jest.fn().mockResolvedValue({});
+
+    inventoryService.listWithVariant.mockResolvedValue([{
+      variantId: 11,
+      stock: 20,
+      reserved: 2,
+      variant: {
+        sku: 'F10-PRUEBA',
+        product: { name: 'Producto inventario SSR' }
+      }
+    }]);
+
+    inventoryService.findByVariantId.mockResolvedValue({
+      variantId: 11,
+      update: updateInventory
+    });
+  });
+
+  test('listado muestra HTML con SKU y disponible calculado', async () => {
+    const res = await authenticated('get', '/admin/inventory?lang=es');
+
+    expect(res.status).toBe(200);
+    expect(res.type).toBe('text/html');
+    expect(res.text).toContain('F10-PRUEBA');
+    expect(res.text).toContain('Producto inventario SSR');
+    expect(res.text).toMatch(/<td>\s*18\s*<\/td>/);
+    expect(res.text).toContain(`<title>${es.admin.inventory.title}</title>`);
+    expect(res.text).toContain(es.admin.inventory.description);
+  });
+
+  test('listado vacio muestra el mensaje correspondiente', async () => {
+    inventoryService.listWithVariant.mockResolvedValue([]);
+
+    const res = await authenticated('get', '/admin/inventory?lang=es');
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain(es.common.table.empty);
+  });
+
+  test('sin sesion redirige al login', async () => {
+    const res = await request(app).get('/admin/inventory');
+
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe('/login?next=%2Fadmin%2Finventory');
+    expect(inventoryService.listWithVariant).not.toHaveBeenCalled();
+  });
+
+  test('sin permiso de lectura responde HTML 403', async () => {
+    withPermissions([]);
+
+    const res = await authenticated('get', '/admin/inventory?lang=es');
+
+    expect(res.status).toBe(403);
+    expect(res.type).toBe('text/html');
+    expect(res.text).toContain(es.errors['403'].title);
+    expect(inventoryService.listWithVariant).not.toHaveBeenCalled();
+  });
+
+  test('solo lectura ve cantidades sin formularios de ajuste', async () => {
+    withPermissions(['inventory:read:any']);
+
+    const res = await authenticated('get', '/admin/inventory');
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('F10-PRUEBA');
+    expect(res.text).not.toContain('action="/admin/inventory/11"');
+  });
+
+  test('sin permiso de actualizar bloquea el POST', async () => {
+    withPermissions(['inventory:read:any']);
+
+    const res = await authenticated('post', '/admin/inventory/11')
+      .type('form')
+      .send({ stock: '20', reserved: '2' });
+
+    expect(res.status).toBe(403);
+    expect(updateInventory).not.toHaveBeenCalled();
+    expect(inventoryService.findByVariantId).not.toHaveBeenCalled();
+  });
+
+  test('reservado mayor que stock devuelve 400 y conserva valores', async () => {
+    const res = await authenticated('post', '/admin/inventory/11?lang=es')
+      .type('form')
+      .send({ stock: '5', reserved: '8' });
+
+    expect(res.status).toBe(400);
+    expect(res.text).toContain(es.admin.inventory.errors.reservedOverStock);
+    expect(res.text).toContain('value="5"');
+    expect(res.text).toContain('value="8"');
+    expect(updateInventory).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['abc', '2'],
+    ['-1', '0'],
+    ['2.5', '0'],
+    ['20', '-2'],
+    ['20', 'texto'],
+    ['', '']
+  ])('rechaza cantidades invalidas: stock=%s reserved=%s', async (stock, reserved) => {
+    const res = await authenticated('post', '/admin/inventory/11')
+      .type('form')
+      .send({ stock, reserved });
+
+    expect(res.status).toBe(400);
+    expect(updateInventory).not.toHaveBeenCalled();
+  });
+
+  test('POST valido actualiza con numeros y redirige', async () => {
+    const res = await authenticated('post', '/admin/inventory/11')
+      .type('form')
+      .send({ stock: '25', reserved: '3' });
+
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe('/admin/inventory');
+    expect(inventoryService.findByVariantId).toHaveBeenCalledWith(11);
+    expect(updateInventory).toHaveBeenCalledWith({
+      stock: 25,
+      reserved: 3
+    });
+  });
+
+  test('permite cero existencias y cero reservadas', async () => {
+    const res = await authenticated('post', '/admin/inventory/11')
+      .type('form')
+      .send({ stock: '0', reserved: '0' });
+
+    expect(res.status).toBe(302);
+    expect(updateInventory).toHaveBeenCalledWith({
+      stock: 0,
+      reserved: 0
+    });
+  });
+
+  test('variante inexistente responde 404', async () => {
+    inventoryService.findByVariantId.mockResolvedValue(null);
+
+    const res = await authenticated('post', '/admin/inventory/999?lang=es')
+      .type('form')
+      .send({ stock: '20', reserved: '2' });
+
+    expect(res.status).toBe(404);
+    expect(res.text).toContain(es.errors['404'].title);
+    expect(updateInventory).not.toHaveBeenCalled();
+  });
+
+  test('mensaje de actualizacion aparece una sola vez', async () => {
+    const agent = request.agent(app);
+    const authorization = `Bearer ${token()}`;
+
+    const post = await agent.post('/admin/inventory/11?lang=es')
+      .set('Authorization', authorization)
+      .type('form')
+      .send({ stock: '20', reserved: '2' });
+
+    expect(post.status).toBe(302);
+
+    const first = await agent.get('/admin/inventory')
+      .set('Authorization', authorization);
+
+    expect(first.status).toBe(200);
+    expect(first.text).toContain(es.admin.inventory.updated);
+
+    const second = await agent.get('/admin/inventory')
+      .set('Authorization', authorization);
+
+    expect(second.status).toBe(200);
+    expect(second.text).not.toContain(es.admin.inventory.updated);
+  });
+
+  test('listado y errores se muestran en ingles', async () => {
+    const list = await authenticated('get', '/admin/inventory?lang=en');
+
+    expect(list.status).toBe(200);
+    expect(list.text).toContain('lang="en"');
+    expect(list.text).toContain(en.admin.inventory.heading);
+    expect(list.text).toContain(en.admin.inventory.adjust);
+
+    const invalid = await authenticated('post', '/admin/inventory/11?lang=en')
+      .type('form')
+      .send({ stock: '1', reserved: '2' });
+
+    expect(invalid.status).toBe(400);
+    expect(invalid.text).toContain(en.admin.inventory.errors.reservedOverStock);
+  });
+
+  test('HTML no expone campos sensibles', async () => {
+    const res = await authenticated('get', '/admin/inventory');
+
+    expect(res.status).toBe(200);
 
     for (const secret of [
       'password_hash',

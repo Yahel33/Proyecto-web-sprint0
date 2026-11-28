@@ -72,6 +72,47 @@
     }
   },
   "admin": {
+    "products": {
+  "title": "Productos | Administración Stride-Co",
+  "heading": "Productos",
+  "description": "Alta, edición y estado de los productos del catálogo.",
+  "hint": "Nombre, marca, categoría, precio y estado.",
+  "new": "Nuevo producto",
+  "newTitle": "Nuevo producto",
+  "editTitle": "Editar producto",
+  "edit": "Editar",
+  "delete": "Eliminar",
+  "save": "Guardar",
+  "cancel": "Cancelar",
+  "active": "Activo",
+  "inactive": "Inactivo",
+  "confirmDelete": "¿Seguro que quieres eliminar este producto?",
+  "created": "Producto creado",
+  "updated": "Producto actualizado",
+  "deleted": "Producto eliminado",
+  "hasVariants": "El producto tiene variantes; desactívalo en lugar de eliminarlo",
+  "cols": {
+    "id": "ID",
+    "name": "Producto",
+    "category": "Categoría",
+    "price": "Precio",
+    "status": "Estado",
+    "actions": "Acciones"
+  },
+  "fields": {
+    "name": "Nombre",
+    "brand": "Marca",
+    "category": "Categoría",
+    "price": "Precio MXN",
+    "description": "Descripción",
+    "active": "Activo"
+  },
+  "errors": {
+    "name": "El nombre es obligatorio",
+    "category": "Elige una categoría válida",
+    "price": "El precio debe ser un número mayor o igual a 0"
+  }
+},
     "defaultTitle": "Stride & Co. | Administracion",
     "defaultDescription": "Panel administrativo de Stride & Co.",
     "sidebar": {

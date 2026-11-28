@@ -72,6 +72,26 @@
     }
   },
   "admin": {
+    "inventory": {
+  "title": "Inventario | Administración Stride-Co",
+  "heading": "Inventario",
+  "description": "Existencias y unidades reservadas por variante.",
+  "hint": "Existencias y unidades reservadas por variante.",
+  "adjust": "Ajustar",
+  "updated": "Inventario actualizado",
+  "cols": {
+    "sku": "SKU",
+    "product": "Producto",
+    "stock": "Existencias",
+    "reserved": "Reservado",
+    "available": "Disponible"
+  },
+  "errors": {
+    "stock": "Las existencias deben ser un entero mayor o igual a 0",
+    "reserved": "Reservado debe ser un entero mayor o igual a 0",
+    "reservedOverStock": "Reservado no puede ser mayor que las existencias"
+  }
+},
     "products": {
   "title": "Productos | Administración Stride-Co",
   "heading": "Productos",

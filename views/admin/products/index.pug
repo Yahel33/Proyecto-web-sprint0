@@ -1,0 +1,38 @@
+extends ../../layouts/admin
+include ../../mixins/table
+include ../../mixins/statusBadge
+
+block content
+  .d-flex.justify-content-between.mb-3.flex-wrap.gap-2
+    p.tiny= __('admin.products.hint')
+    if can('products', 'create', 'any')
+      a.btn.btn-dark(href='/admin/products/new')
+        i.bi.bi-plus
+        = ' ' + __('admin.products.new')
+
+  +table([__('admin.products.cols.id'), __('admin.products.cols.name'), __('admin.products.cols.category'), __('admin.products.cols.price'), __('admin.products.cols.status'), __('admin.products.cols.actions')], products)
+    each p in products
+      tr
+        td= p.id
+        td
+          strong= p.name
+          .tiny= p.brand
+        td= p.category
+        td= formatPrice(p.price)
+        td
+          +statusBadge(p.active ? __('admin.products.active') : __('admin.products.inactive'), p.active ? 'success' : 'secondary')
+        td.d-flex.gap-2
+          if can('products', 'update', 'any')
+            a.btn.btn-sm.btn-outline-primary(href=`/admin/products/${p.id}/edit`)= __('admin.products.edit')
+          if can('products', 'delete', 'any')
+            form(method='POST', action=`/admin/products/${p.id}/delete`, data-confirm=__('admin.products.confirmDelete'))
+              button.btn.btn-sm.btn-outline-danger(type='submit')= __('admin.products.delete')
+
+block scripts
+  //- mejora progresiva para confirmar la eliminacion
+  script.
+    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        if (!confirm(form.dataset.confirm)) event.preventDefault();
+      });
+    });

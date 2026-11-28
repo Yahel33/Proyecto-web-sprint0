@@ -1,0 +1,35 @@
+extends ../../layouts/admin
+include ../../mixins/formField
+
+block content
+  .card.p-4
+    form(method='POST', action=isNew ? '/admin/products' : `/admin/products/${id}`, novalidate)
+      .row
+        .col-md-6
+          +formField('name', __('admin.products.fields.name'), values.name, { errors, required: true })
+
+        .col-md-6
+          +formField('brand', __('admin.products.fields.brand'), values.brand, { errors })
+
+        .col-md-6.mb-3
+          label.form-label(for='category')= __('admin.products.fields.category')
+          select.form-select#category(name='category', class=errors.category ? 'is-invalid' : '')
+            each cat in categories
+              option(value=cat, selected=cat === values.category)= cat
+          if errors.category
+            .invalid-feedback= errors.category
+
+        .col-md-6
+          +formField('price', __('admin.products.fields.price'), values.price, { errors, type: 'number', required: true })
+
+        .col-12
+          +formField('description', __('admin.products.fields.description'), values.description, { errors })
+
+        .col-12.mb-3
+          .form-check
+            input.form-check-input#active(type='checkbox', name='active', checked=values.active)
+            label.form-check-label(for='active')= __('admin.products.fields.active')
+
+      .d-flex.gap-2
+        button.btn.btn-dark(type='submit')= __('admin.products.save')
+        a.btn.btn-outline-secondary(href='/admin/products')= __('admin.products.cancel')

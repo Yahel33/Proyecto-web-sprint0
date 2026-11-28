@@ -1,3 +1,4 @@
+const querystring = require('querystring');
 const { accessControlForRole, accessMethod } = require('./authorize');
 const { formatPrice, formatDate } = require('../utils/format');
 
@@ -6,10 +7,15 @@ async function webLocals(req, res, next) {
   try {
     res.locals.__ = req.__.bind(req);
     res.locals.locale = req.getLocale();
-    res.locals.currentPath = req.path;
+    // req.path pierde el prefijo del router (ej. /admin) en rutas anidadas
+    res.locals.currentPath = req.originalUrl.split('?')[0];
     res.locals.user = req.user || null;
     res.locals.formatPrice = (value) => formatPrice(value, res.locals.locale);
     res.locals.formatDate = (value) => formatDate(value, res.locals.locale);
+    res.locals.langLink = function langLink(lang) {
+      var qs = querystring.stringify(Object.assign({}, req.query, { lang: lang }));
+      return res.locals.currentPath + '?' + qs;
+    };
 
     let authorization = null;
     if (req.user && req.user.roleId) {

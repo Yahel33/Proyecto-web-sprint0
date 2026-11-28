@@ -82,6 +82,28 @@ describe('Base SSR', function () {
     expect(res.text).toContain(es.errors['403'].title);
   });
 
+  test('el selector de idioma en el panel conserva el prefijo /admin', async function () {
+    sql.Role.findByPk.mockResolvedValue({
+      id: 1,
+      name: 'admin',
+      permissions: [{ key: 'products:read:any' }]
+    });
+
+    var res = await request(app)
+      .get('/admin/products')
+      .set('Authorization', `Bearer ${adminToken()}`);
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('href="/admin/products?lang=en"');
+  });
+
+  test('el selector de idioma en la tienda conserva los demas parametros de la query', async function () {
+    var res = await request(app).get('/cart?x=1');
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('href="/cart?x=1&amp;lang=en"');
+  });
+
   test('el selector de idioma cambia el html de la tienda a ingles', async function () {
     var res = await request(app).get('/?lang=en');
 

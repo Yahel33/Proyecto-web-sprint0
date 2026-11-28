@@ -111,6 +111,11 @@
   "updated": "Producto actualizado",
   "deleted": "Producto eliminado",
   "hasVariants": "El producto tiene variantes; desactívalo en lugar de eliminarlo",
+  "categories": {
+  "Running": "Running",
+  "Urbanos": "Urbanos",
+  "Training": "Entrenamiento"
+},
   "cols": {
     "id": "ID",
     "name": "Producto",

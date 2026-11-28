@@ -17,7 +17,7 @@ block content
         td
           strong= p.name
           .tiny= p.brand
-        td= p.category
+        td= __('admin.products.categories.' + p.category)
         td= formatPrice(p.price)
         td
           +statusBadge(p.active ? __('admin.products.active') : __('admin.products.inactive'), p.active ? 'success' : 'secondary')

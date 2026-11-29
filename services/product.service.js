@@ -9,6 +9,8 @@ module.exports = {
 
   listAll: () => Product.findAll({ order: [['id', 'ASC']] }),
 
+  count: () => Product.count(),
+
   update: async (id, data) => {
     const product = await Product.findByPk(id);
     if (!product) return null;

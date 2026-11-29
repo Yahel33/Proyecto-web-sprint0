@@ -10,10 +10,10 @@
     "login": {
       "pageTitle": "Stride & Co. | Iniciar sesion",
       "description": "Inicia sesion para acceder al panel administrativo de Stride & Co.",
-      "subtitle": "Acceso al panel administrativo",
+      "subtitle": "Accede a tu cuenta",
       "emailLabel": "Correo electronico",
       "passwordLabel": "Contrasena",
-      "submit": "Entrar al administrador",
+      "submit": "Iniciar sesion",
       "togglePassword": "Mostrar u ocultar contrasena",
       "backToStore": "Volver a la tienda"
     },
@@ -53,7 +53,7 @@
       "cart": "Bolsa",
       "logout": "Cerrar sesion",
       "panel": "Panel",
-      "adminAccess": "Administrador"
+      "signIn": "Iniciar sesion"
     },
     "footer": {
       "links": "Catalogo . Pedidos . Soporte",
@@ -101,6 +101,31 @@
     }
   },
   "admin": {
+    "dashboard": {
+      "title": "Dashboard | Administración Stride-Co",
+      "heading": "Dashboard",
+      "description": "Resumen de productos y pedidos de Stride-Co.",
+      "stats": {
+        "products": "Productos",
+        "orders": "Pedidos"
+      },
+      "recentOrders": {
+        "heading": "Pedidos recientes"
+      },
+      "cols": {
+        "order": "Pedido",
+        "customer": "Cliente",
+        "total": "Total",
+        "status": "Estado"
+      },
+      "status": {
+        "PENDING": "Pendiente",
+        "PAID": "Pagado",
+        "SHIPPED": "Enviado",
+        "DELIVERED": "Entregado",
+        "CANCELLED": "Cancelado"
+      }
+    },
     "inventory": {
   "title": "Inventario | Administración Stride-Co",
   "heading": "Inventario",

@@ -3,6 +3,7 @@ const productService = require('../../services/product.service');
 const variantService = require('../../services/variant.service');
 const { Product } = require('../../models/sql');
 const inventoryService = require('../../services/inventory.service');
+const orderService = require('../../services/order.service');
 
 // placeholder para pantallas pendientes del panel
 function comingSoon(req, res) {
@@ -11,6 +12,30 @@ function comingSoon(req, res) {
     title: req.__('admin.comingSoon.title'),
     description: req.__('admin.comingSoon.description')
   });
+}
+
+// F7: dashboard de solo lectura, totales y ultimos pedidos
+async function dashboard(req, res, next) {
+  try {
+    const [productsTotal, ordersTotal, recentOrders] = await Promise.all([
+      productService.count(),
+      orderService.count(),
+      orderService.recent(5)
+    ]);
+
+    res.render('admin/dashboard', {
+      title: req.__('admin.dashboard.title'),
+      pageTitle: req.__('admin.dashboard.heading'),
+      description: req.__('admin.dashboard.description'),
+      stats: {
+        products: productsTotal,
+        orders: ordersTotal
+      },
+      recentOrders
+    });
+  } catch (err) {
+    next(err);
+  }
 }
 
 function parseId(value) {
@@ -288,6 +313,7 @@ async function inventoryUpdate(req, res, next) {
 
 module.exports = {
   comingSoon,
+  dashboard,
   productsIndex,
   productsNew,
   productsCreate,

@@ -13,7 +13,7 @@ router.get(
   '/',
   authorize('products', 'read', 'any'),
   authorize('orders', 'read', 'any'),
-  controller.comingSoon
+  controller.dashboard
 );
 
 

@@ -10,10 +10,10 @@
     "login": {
       "pageTitle": "Stride & Co. | Sign in",
       "description": "Sign in to access the Stride & Co. admin panel.",
-      "subtitle": "Admin panel access",
+      "subtitle": "Access your account",
       "emailLabel": "Email",
       "passwordLabel": "Password",
-      "submit": "Enter the admin panel",
+      "submit": "Sign in",
       "togglePassword": "Show or hide password",
       "backToStore": "Back to store"
     },
@@ -53,7 +53,7 @@
       "cart": "Cart",
       "logout": "Log out",
       "panel": "Panel",
-      "adminAccess": "Admin"
+      "signIn": "Sign in"
     },
     "footer": {
       "links": "Catalog . Orders . Support",
@@ -101,6 +101,31 @@
     }
   },
   "admin": {
+    "dashboard": {
+      "title": "Dashboard | Stride-Co Administration",
+      "heading": "Dashboard",
+      "description": "Overview of Stride-Co products and orders.",
+      "stats": {
+        "products": "Products",
+        "orders": "Orders"
+      },
+      "recentOrders": {
+        "heading": "Recent orders"
+      },
+      "cols": {
+        "order": "Order",
+        "customer": "Customer",
+        "total": "Total",
+        "status": "Status"
+      },
+      "status": {
+        "PENDING": "Pending",
+        "PAID": "Paid",
+        "SHIPPED": "Shipped",
+        "DELIVERED": "Delivered",
+        "CANCELLED": "Cancelled"
+      }
+    },
     "inventory": {
   "title": "Inventory | Stride-Co Administration",
   "heading": "Inventory",

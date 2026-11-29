@@ -1,0 +1,47 @@
+extends ../layouts/admin
+include ../mixins/table
+include ../mixins/statusBadge
+
+block content
+  p.tiny= __('admin.dashboard.description')
+
+  .row.g-3.mb-4
+    .col-md-6.col-xl-3
+      .stat
+        .tiny
+          i.bi.bi-box-seam.me-1
+          = __('admin.dashboard.stats.products')
+        strong= stats.products
+    .col-md-6.col-xl-3
+      .stat
+        .tiny
+          i.bi.bi-receipt.me-1
+          = __('admin.dashboard.stats.orders')
+        strong= stats.orders
+
+  .card.p-3
+    h5.fw-bold= __('admin.dashboard.recentOrders.heading')
+    -
+      var statusVariant = {
+        PENDING: 'warning',
+        PAID: 'info',
+        SHIPPED: 'primary',
+        DELIVERED: 'success',
+        CANCELLED: 'danger'
+      };
+    +table([
+      __('admin.dashboard.cols.order'),
+      __('admin.dashboard.cols.customer'),
+      __('admin.dashboard.cols.total'),
+      __('admin.dashboard.cols.status')
+    ], recentOrders)
+      each order in recentOrders
+        tr
+          td= order.id
+          td= order.customerName
+          td= formatPrice(order.total)
+          td
+            if order.status
+              +statusBadge(__('admin.dashboard.status.' + order.status), statusVariant[order.status] || 'light')
+            else
+              span -

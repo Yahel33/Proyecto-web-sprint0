@@ -6,7 +6,13 @@ jest.mock('../models/sql', () => ({
 jest.mock('../models/mongo', () => ({}));
 
 jest.mock('../services/product.service', () => ({
-  listAll: jest.fn()
+  listAll: jest.fn(),
+  count: jest.fn()
+}));
+
+jest.mock('../services/order.service', () => ({
+  count: jest.fn(),
+  recent: jest.fn()
 }));
 
 var jwt = require('jsonwebtoken');
@@ -17,6 +23,7 @@ var sql = require('../models/sql');
 var es = require('../locales/es.json');
 var en = require('../locales/en.json');
 var productService = require('../services/product.service');
+var orderService = require('../services/order.service');
 
 
 function adminToken() {
@@ -35,6 +42,9 @@ function adminToken() {
 beforeEach(function () {
   jest.clearAllMocks();
   productService.listAll.mockResolvedValue([]);
+  productService.count.mockResolvedValue(0);
+  orderService.count.mockResolvedValue(0);
+  orderService.recent.mockResolvedValue([]);
   sql.User.findByPk.mockResolvedValue({
     id: 1,
     roleId: 1,

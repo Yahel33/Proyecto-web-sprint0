@@ -145,16 +145,16 @@ jest.mock('../models/sql', () => ({
         expect(res.status).toBe(200);
         expect(res.text).toContain('Marisol');
         expect(res.text).toContain(es.layout.nav.logout);
-        expect(res.text).not.toContain(es.layout.nav.adminAccess);
+        expect(res.text).not.toContain(es.layout.nav.signIn);
       });
 
-      test('GET / con cookie invalida responde 200 como visitante con Administrador', async function () {
+      test('GET / con cookie invalida responde 200 como visitante con Iniciar sesion', async function () {
         productService.featured.mockResolvedValue([]);
 
         var res = await request(app).get('/').set('Cookie', 'access_token=token-invalido');
 
         expect(res.status).toBe(200);
-        expect(res.text).toContain(es.layout.nav.adminAccess);
+        expect(res.text).toContain(es.layout.nav.signIn);
         expect(sql.User.findByPk).not.toHaveBeenCalled();
       });
     });

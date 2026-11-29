@@ -2,12 +2,12 @@ extends ../../layouts/admin
 include ../../mixins/table
 
 block content
-  .d-flex.justify-content-between.mb-3.flex-wrap.gap-2
-    p.tiny= __('admin.variants.hint')
-    if can('variants', 'create', 'any')
-      a.btn.btn-dark(href='/admin/variants/new')
-        i.bi.bi-plus
-        = ' ' + __('admin.variants.new')
+  p.tiny= __('admin.variants.hint')
+
+  -
+    // el prototipo siempre agrega la fila del boton, aunque la lista este vacia
+    var canCreate = can('variants', 'create', 'any');
+    var tableRows = variants.length ? variants : (canCreate ? [true] : []);
 
   +table([
     __('admin.variants.cols.sku'),
@@ -15,7 +15,7 @@ block content
     __('admin.variants.cols.size'),
     __('admin.variants.cols.color'),
     __('admin.variants.cols.actions')
-  ], variants)
+  ], tableRows)
     each v in variants
       tr
         td
@@ -30,6 +30,12 @@ block content
             if can('variants', 'delete', 'any')
               form(method='POST', action=`/admin/variants/${v.id}/delete`, data-confirm=__('admin.variants.confirmDelete'))
                 button.btn.btn-sm.btn-outline-danger(type='submit')= __('admin.variants.delete')
+    if canCreate
+      tr
+        td(colspan='5')
+          a.btn.btn-dark.btn-sm(href='/admin/variants/new')
+            i.bi.bi-plus
+            = ' ' + __('admin.variants.new')
 
 block scripts
   //- mejora progresiva para confirmar la eliminacion

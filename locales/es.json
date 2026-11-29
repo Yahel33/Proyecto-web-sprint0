@@ -1,25 +1,25 @@
 {
   "auth": {
-    "invalidCredentials": "Credenciales invalidas",
-    "credentialsRequired": "El email y la contrasena son obligatorios",
-    "loginSuccessful": "Inicio de sesion exitoso",
+    "invalidCredentials": "Credenciales inválidas",
+    "credentialsRequired": "El email y la contraseña son obligatorios",
+    "loginSuccessful": "Inicio de sesión exitoso",
     "userCreated": "Usuario creado",
     "errorCreatingUser": "Error al crear el usuario",
-    "errorDuringLogin": "Error al iniciar sesion",
-    "logoutSuccess": "Sesion cerrada",
+    "errorDuringLogin": "Error al iniciar sesión",
+    "logoutSuccess": "Sesión cerrada",
     "login": {
-      "pageTitle": "Stride & Co. | Iniciar sesion",
-      "description": "Inicia sesion para acceder al panel administrativo de Stride & Co.",
+      "pageTitle": "Stride & Co. | Iniciar sesión",
+      "description": "Inicia sesión para acceder al panel administrativo de Stride & Co.",
       "subtitle": "Accede a tu cuenta",
-      "emailLabel": "Correo electronico",
-      "passwordLabel": "Contrasena",
-      "submit": "Iniciar sesion",
-      "togglePassword": "Mostrar u ocultar contrasena",
+      "emailLabel": "Correo electrónico",
+      "passwordLabel": "Contraseña",
+      "submit": "Iniciar sesión",
+      "togglePassword": "Mostrar u ocultar contraseña",
       "backToStore": "Volver a la tienda"
     },
     "validation": {
-      "emailInvalid": "Ingresa un correo electronico valido",
-      "passwordRequired": "La contrasena es obligatoria"
+      "emailInvalid": "Ingresa un correo electrónico válido",
+      "passwordRequired": "La contraseña es obligatoria"
     }
   },
   "common": {
@@ -29,8 +29,8 @@
     "updated": "Registro actualizado",
     "deleted": "Registro eliminado",
     "notFound": "Registro no encontrado",
-    "invalidId": "Id invalido",
-    "invalidData": "Datos invalidos",
+    "invalidId": "Id inválido",
+    "invalidData": "Datos inválidos",
     "routeNotFound": "Ruta no encontrada",
     "serverError": "Error del servidor",
     "unauthorized": "No autorizado",
@@ -39,7 +39,7 @@
       "empty": "Sin registros"
     },
     "pagination": {
-      "label": "Paginacion",
+      "label": "Paginación",
       "previous": "Anterior",
       "next": "Siguiente"
     }
@@ -51,41 +51,41 @@
       "catalog": "Productos",
       "orders": "Mis pedidos",
       "cart": "Bolsa",
-      "logout": "Cerrar sesion",
+      "logout": "Cerrar sesión",
       "panel": "Panel",
-      "signIn": "Iniciar sesion"
+      "signIn": "Iniciar sesión"
     },
     "footer": {
-      "links": "Catalogo . Pedidos . Soporte",
+      "links": "Catálogo . Pedidos . Soporte",
       "rights": "© 2026 Stride-Co. Todos los derechos reservados."
     }
   },
   "store": {"detail": {
-  "back": "Volver al catalogo",
+  "back": "Volver al catálogo",
   "selectVariant": "Seleccionar variante (talla y color)",
   "variantOption": "Talla {{size}} . {{color}} - {{available}} disponibles",
   "noVariants": "Sin variantes disponibles",
   "addToCart": "Agregar a la bolsa",
-  "cartSoon": "La bolsa de compra estara disponible proximamente."
-}, "home": { 
+  "cartSoon": "La bolsa de compra estará disponible próximamente."
+}, "home": {
       "title": "Stride-Co | Tenis para moverte a tu ritmo",
-      "description": "Tenis urbanos, deportivos y esenciales. Conoce la nueva coleccion Stride 2026.",
-      "badge": "NUEVA COLECCION . STRIDE 2026",
+      "description": "Tenis urbanos, deportivos y esenciales. Conoce la nueva colección Stride 2026.",
+      "badge": "NUEVA COLECCIÓN . STRIDE 2026",
       "heroLine1": "ENCUENTRA TU",
       "heroLine2": "SIGUIENTE PASO.",
       "heroText": "Tenis urbanos, deportivos y esenciales para moverte a tu ritmo.",
-      "explore": "Explorar coleccion",
+      "explore": "Explorar colección",
       "selected": "Seleccionados para ti",
       "featured": "Destacados",
-      "viewCatalog": "Ver catalogo"
+      "viewCatalog": "Ver catálogo"
     },
     "catalog": {
-      "title": "Catalogo | Stride-Co",
+      "title": "Catálogo | Stride-Co",
       "description": "Todos los productos de Stride-Co: running, urbanos y training.",
       "breadcrumb": "Stride-Co / Tienda",
       "heading": "Todos los productos",
       "search": "Buscar producto...",
-      "allCategories": "Todas las categorias",
+      "allCategories": "Todas las categorías",
       "searchButton": "Buscar",
       "empty": "No se encontraron productos."
     },
@@ -95,8 +95,8 @@
       "viewDetail": "Ver detalle"
     },
     "comingSoon": {
-      "title": "Proximamente",
-      "description": "Esta seccion de la tienda esta en construccion.",
+      "title": "Próximamente",
+      "description": "Esta sección de la tienda está en construcción.",
       "back": "Volver al inicio"
     }
   },
@@ -128,7 +128,7 @@
         "CANCELLED": "Cancelado"
       },
       "quickActions": {
-        "heading": "Acciones rapidas",
+        "heading": "Acciones rápidas",
         "products": "Gestionar productos",
         "inventory": "Consultar inventario",
         "orders": "Administrar pedidos"
@@ -240,12 +240,12 @@
         "color": "El color es obligatorio"
       }
     },
-    "defaultTitle": "Stride & Co. | Administracion",
+    "defaultTitle": "Stride & Co. | Administración",
     "defaultDescription": "Panel administrativo de Stride & Co.",
     "sidebar": {
       "label": "Panel administrativo"
     },
-    "breadcrumb": "Stride-Co / Administracion",
+    "breadcrumb": "Stride-Co / Administración",
     "nav": {
       "dashboard": "Dashboard",
       "products": "Productos",
@@ -256,29 +256,29 @@
       "users": "Usuarios",
       "roles": "Roles y permisos",
       "backToStore": "Ver tienda",
-      "logout": "Cerrar sesion"
+      "logout": "Cerrar sesión"
     },
     "comingSoon": {
-      "title": "Proximamente",
-      "description": "Esta seccion del panel esta en construccion."
+      "title": "Próximamente",
+      "description": "Esta sección del panel está en construcción."
     }
   },
   "errors": {
-    "backHome": "Back to home",
+    "backHome": "Volver al inicio",
     "404": {
-      "title": "Page not found",
-      "message": "The page you are looking for does not exist or was moved."
+      "title": "Página no encontrada",
+      "message": "La página que buscas no existe o fue movida."
     },
     "403": {
-      "title": "Restricted access",
-      "message": "You do not have permission to view this page."
+      "title": "Acceso restringido",
+      "message": "No tienes permiso para ver esta página."
     },
     "401": {
-      "message": "You need to sign in to continue."
+      "message": "Necesitas iniciar sesión para continuar."
     },
     "500": {
-      "title": "Server error",
-      "message": "Something went wrong. Please try again later."
+      "title": "Error del servidor",
+      "message": "Algo salió mal. Intenta de nuevo más tarde."
     }
   }
 }

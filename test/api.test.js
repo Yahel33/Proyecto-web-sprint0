@@ -82,7 +82,7 @@ describe('Recursos de la API de Stride & Co.', function () {
 
   test('GET /api/products/:id valida id invalido', async function () {
     var res = await withAdminToken(request(app).get('/api/products/abc')).expect(400);
-    expect(res.body).toHaveProperty('message', 'Id invalido');
+    expect(res.body).toHaveProperty('message', 'Id inválido');
   });
 
   test('GET /api/products/:id maneja inexistentes', async function () {
@@ -112,7 +112,7 @@ describe('Recursos de la API de Stride & Co.', function () {
     var res = await withAdminToken(request(app).post('/api/products'))
       .send({})
       .expect(400);
-    expect(res.body).toHaveProperty('message', 'Datos invalidos');
+    expect(res.body).toHaveProperty('message', 'Datos inválidos');
   });
 
   test('GET /api/customers lista clientes (Mongo)', async function () {

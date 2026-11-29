@@ -23,12 +23,13 @@ block content
         td= v.product ? v.product.name : ''
         td= v.size
         td= v.color
-        td.d-flex.gap-2
-          if can('variants', 'update', 'any')
-            a.btn.btn-sm.btn-outline-primary(href=`/admin/variants/${v.id}/edit`)= __('admin.variants.edit')
-          if can('variants', 'delete', 'any')
-            form(method='POST', action=`/admin/variants/${v.id}/delete`, data-confirm=__('admin.variants.confirmDelete'))
-              button.btn.btn-sm.btn-outline-danger(type='submit')= __('admin.variants.delete')
+        td
+          .d-flex.gap-2
+            if can('variants', 'update', 'any')
+              a.btn.btn-sm.btn-outline-primary(href=`/admin/variants/${v.id}/edit`)= __('admin.variants.edit')
+            if can('variants', 'delete', 'any')
+              form(method='POST', action=`/admin/variants/${v.id}/delete`, data-confirm=__('admin.variants.confirmDelete'))
+                button.btn.btn-sm.btn-outline-danger(type='submit')= __('admin.variants.delete')
 
 block scripts
   //- mejora progresiva para confirmar la eliminacion

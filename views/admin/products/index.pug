@@ -21,12 +21,13 @@ block content
         td= formatPrice(p.price)
         td
           +statusBadge(p.active ? __('admin.products.active') : __('admin.products.inactive'), p.active ? 'success' : 'secondary')
-        td.d-flex.gap-2
-          if can('products', 'update', 'any')
-            a.btn.btn-sm.btn-outline-primary(href=`/admin/products/${p.id}/edit`)= __('admin.products.edit')
-          if can('products', 'delete', 'any')
-            form(method='POST', action=`/admin/products/${p.id}/delete`, data-confirm=__('admin.products.confirmDelete'))
-              button.btn.btn-sm.btn-outline-danger(type='submit')= __('admin.products.delete')
+        td
+          .d-flex.gap-2
+            if can('products', 'update', 'any')
+              a.btn.btn-sm.btn-outline-primary(href=`/admin/products/${p.id}/edit`)= __('admin.products.edit')
+            if can('products', 'delete', 'any')
+              form(method='POST', action=`/admin/products/${p.id}/delete`, data-confirm=__('admin.products.confirmDelete'))
+                button.btn.btn-sm.btn-outline-danger(type='submit')= __('admin.products.delete')
 
 block scripts
   //- mejora progresiva para confirmar la eliminacion

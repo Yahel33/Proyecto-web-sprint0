@@ -36,6 +36,7 @@ Proyecto integrador - Entregable 3. Interfaz web con renderizado del lado del se
 | F1 | Inicio y cierre de sesion | `GET/POST /login`, `POST /logout` | Publica | Santiago de la Mora Martinez | [docs/ssr/README.md#f1](docs/ssr/README.md#f1) |
 | F2 | Inicio y catalogo | `GET /`, `GET /products` | Publica | Emilio Gallardo Medrano | [docs/ssr/README.md#f2](docs/ssr/README.md#f2) |
 | F3 | Detalle de producto | `GET /products/:id` | Publica | Emilio Gallardo Medrano | [docs/ssr/README.md#f3](docs/ssr/README.md#f3) |
+| F7 | Dashboard | `GET /admin` | `products:read:any`, `orders:read:any` | Santiago de la Mora Martinez | [docs/ssr/README.md#f7](docs/ssr/README.md#f7) |
 | F8 | Administracion de productos | `/admin/products` y sus rutas | `products:*:any` | Yahel Santiago Uribe Mendoza | [docs/ssr/README.md#f8](docs/ssr/README.md#f8) |
 | F10 | Inventario | `GET /admin/inventory`, `POST /admin/inventory/:variantId` | `inventory:update:any` | Yahel Santiago Uribe Mendoza | [docs/ssr/README.md#f10](docs/ssr/README.md#f10) |
 
@@ -273,6 +274,7 @@ Que usuario demo usar para probar cada funcionalidad SSR:
 | --- | --- |
 | F1 Inicio y cierre de sesion | Cualquiera de los usuarios demo de la tabla anterior |
 | F2 Inicio y catalogo, F3 Detalle de producto | Publicas, sin iniciar sesion |
+| F7 Dashboard | `admin@stride.co` / `Admin123` |
 | F8 Administracion de productos, F10 Inventario | `admin@stride.co` / `Admin123` |
 | Ver la pagina de error 403 (sin permiso) | `user@stride.co` / `User123` entrando a `/admin/products` o `/admin/inventory` |
 

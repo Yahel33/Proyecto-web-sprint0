@@ -35,6 +35,19 @@ Codigo fuente:
 
 ![Codigo fuente F3](F3-codigo-fuente.png)
 
+<a id="f7"></a>
+## F7. Dashboard
+
+Lee el total de productos de PostgreSQL (Sequelize) y los pedidos recientes de MongoDB (Mongoose). Requiere los permisos `products:read:any` y `orders:read:any`.
+
+| Prototipo | Implementacion |
+| --- | --- |
+| ![Prototipo F7](F7-prototipo.png) | ![Implementacion F7](F7-implementacion.png) |
+
+Codigo fuente:
+
+![Codigo fuente F7](F7-codigo-fuente.png)
+
 <a id="f8"></a>
 ## F8. Administracion de productos
 

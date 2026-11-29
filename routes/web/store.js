@@ -3,13 +3,13 @@ var router = express.Router();
 var controller = require('../../controllers/web/store');
 
 // F2 inicio y catalogo
-    router.get('/', controller.home);
-    router.get('/products', controller.catalog);
+router.get('/', controller.home);
+router.get('/products', controller.catalog);
 
 // F3 detalle de producto
-    router.get('/products/:id', controller.detail);
+router.get('/products/:id', controller.detail);
 
-// sin dueno asignado todavia, placeholder mientras se implementa
+// pantallas pendientes, placeholder mientras se implementa
 router.get('/cart', controller.comingSoon);
 router.get('/checkout', controller.comingSoon);
 router.get('/my/orders', controller.comingSoon);

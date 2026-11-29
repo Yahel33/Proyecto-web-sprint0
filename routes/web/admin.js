@@ -20,13 +20,13 @@ router.get('/products/:id/edit', authorize('products', 'update', 'any'), control
 router.post('/products/:id', authorize('products', 'update', 'any'), controller.productsUpdate);
 router.post('/products/:id/delete', authorize('products', 'delete', 'any'), controller.productsDelete);
 
-// sin dueno asignado todavia
+// pantallas pendientes
 router.get('/variants', authorize('variants', 'read', 'any'), controller.comingSoon);
 
 // F10 inventario
 router.get('/inventory', authorize('inventory', 'read', 'any'), controller.inventoryIndex);
 router.post('/inventory/:variantId', authorize('inventory', 'update', 'any'), controller.inventoryUpdate);
-// sin dueno asignado todavia
+// pantallas pendientes
 router.get('/orders', authorize('orders', 'read', 'any'), controller.comingSoon);
 router.get('/customers', authorize('customers', 'read', 'any'), controller.comingSoon);
 router.get('/users', authorize('users', 'read', 'any'), controller.comingSoon);

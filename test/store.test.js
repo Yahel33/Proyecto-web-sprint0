@@ -70,6 +70,28 @@ jest.mock('../models/sql', () => ({
         });
       });
 
+      test('el filtro de categoria llega al servicio', async function () {
+        productService.listActive.mockResolvedValue({ products: [runner], pagination: onePage });
+
+        await request(app).get('/products?category=Running');
+
+        expect(productService.listActive).toHaveBeenCalledWith({
+          q: undefined,
+          category: 'Running',
+          page: undefined
+        });
+      });
+
+      test('los enlaces de paginacion conservan la busqueda y la categoria', async function () {
+        var threePages = { page: 1, totalPages: 3, pages: [1, 2, 3] };
+        productService.listActive.mockResolvedValue({ products: [runner], pagination: threePages });
+
+        var res = await request(app).get('/products?q=runner&category=Running');
+
+        expect(res.status).toBe(200);
+        expect(res.text).toContain('href="/products?q=runner&amp;category=Running&amp;page=2"');
+      });
+
       test('el catalogo se muestra en ingles con ?lang=en', async function () {
         productService.listActive.mockResolvedValue({ products: [runner], pagination: onePage });
 

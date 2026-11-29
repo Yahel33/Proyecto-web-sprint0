@@ -2,7 +2,7 @@ const productService = require('../../services/product.service');
 const { Product } = require('../../models/sql');
 const createError = require('http-errors');
 
-// placeholder para pantallas de la tienda sin dueno asignado todavia
+// placeholder para pantallas pendientes de la tienda
 function comingSoon(req, res) {
   res.render('store/proximamente', {
     title: req.__('store.comingSoon.title'),
@@ -55,29 +55,29 @@ async function catalog(req, res, next) {
   }
 }
 // F3 detalle de producto
-    async function detail(req, res, next) {
-      try {
-        const id = Number(req.params.id);
-        if (!Number.isInteger(id) || id <= 0) return next(createError(404));
+async function detail(req, res, next) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return next(createError(404));
 
-        const product = await productService.findActiveDetail(id);
-        if (!product) return next(createError(404));
+    const product = await productService.findActiveDetail(id);
+    if (!product) return next(createError(404));
 
-        // existencias siempre calculadas en el servidor
-        const variants = (product.variants || []).map((v) => {
-          const inv = v.inventory;
-          const available = inv ? Math.max(0, inv.stock - inv.reserved) : 0;
-          return { id: v.id, sku: v.sku, size: v.size, color: v.color, available };
-        });
+    // existencias siempre calculadas en el servidor
+    const variants = (product.variants || []).map((v) => {
+      const inv = v.inventory;
+      const available = inv ? Math.max(0, inv.stock - inv.reserved) : 0;
+      return { id: v.id, sku: v.sku, size: v.size, color: v.color, available };
+    });
 
-        res.render('store/detail', {
-          title: `${product.name} | Stride-Co`,
-          description: product.description,
-          product,
-          variants
-        });
-      } catch (err) {
-        next(err);
-      }
-    }
+    res.render('store/detail', {
+      title: `${product.name} | Stride-Co`,
+      description: product.description,
+      product,
+      variants
+    });
+  } catch (err) {
+    next(err);
+  }
+}
 module.exports = { comingSoon, home, catalog, detail };

@@ -4,7 +4,7 @@ const variantService = require('../../services/variant.service');
 const { Product } = require('../../models/sql');
 const inventoryService = require('../../services/inventory.service');
 
-// placeholder para pantallas del panel sin dueno asignado todavia
+// placeholder para pantallas pendientes del panel
 function comingSoon(req, res) {
   res.render('admin/proximamente', {
     pageTitle: req.__('admin.comingSoon.title'),

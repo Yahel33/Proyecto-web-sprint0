@@ -7,6 +7,42 @@ var { authorize } = require('../../middlewares/authorize');
 var webLocals = require('../../middlewares/webLocals');
 var productService = require('../../services/product.service');
 var variantService = require('../../services/variant.service');
+var { Product } = require('../../models/sql');
+
+// nombre obligatorio, categoria valida y precio numerico mayor o igual a 0
+var productValidators = [
+  body('name').trim().notEmpty().withMessage((value, { req }) => req.__('admin.products.errors.name')),
+  body('category')
+    .custom((value) => Product.CATEGORIES.includes(value))
+    .withMessage((value, { req }) => req.__('admin.products.errors.category')),
+  body('price')
+    .trim()
+    .custom((value) => value !== '' && Number.isFinite(Number(value)) && Number(value) >= 0)
+    .withMessage((value, { req }) => req.__('admin.products.errors.price'))
+];
+
+function isNonNegativeInt(value) {
+  return /^\d+$/.test(value) && Number.isSafeInteger(Number(value));
+}
+
+// existencias y reservado enteros no negativos, reservado nunca mayor que las existencias
+var inventoryValidators = [
+  body('stock')
+    .trim()
+    .custom((value) => isNonNegativeInt(value))
+    .withMessage((value, { req }) => req.__('admin.inventory.errors.stock')),
+  body('reserved')
+    .trim()
+    .custom((value) => isNonNegativeInt(value))
+    .withMessage((value, { req }) => req.__('admin.inventory.errors.reserved'))
+    .bail()
+    .custom((value, { req }) => {
+      var rawStock = String(req.body.stock ?? '').trim();
+      if (!isNonNegativeInt(rawStock)) return true;
+      return Number(value) <= Number(rawStock);
+    })
+    .withMessage((value, { req }) => req.__('admin.inventory.errors.reservedOverStock'))
+];
 
 // producto existente y sku unico, ignorando la propia variante al editar
 var variantValidators = [
@@ -49,9 +85,9 @@ router.get(
 // F8 administracion de productos
 router.get('/products', authorize('products', 'read', 'any'), controller.productsIndex);
 router.get('/products/new', authorize('products', 'create', 'any'), controller.productsNew);
-router.post('/products', authorize('products', 'create', 'any'), controller.productsCreate);
+router.post('/products', authorize('products', 'create', 'any'), productValidators, controller.productsCreate);
 router.get('/products/:id/edit', authorize('products', 'update', 'any'), controller.productsEdit);
-router.post('/products/:id', authorize('products', 'update', 'any'), controller.productsUpdate);
+router.post('/products/:id', authorize('products', 'update', 'any'), productValidators, controller.productsUpdate);
 router.post('/products/:id/delete', authorize('products', 'delete', 'any'), controller.productsDelete);
 
 // F9 administracion de variantes
@@ -64,7 +100,7 @@ router.post('/variants/:id/delete', authorize('variants', 'delete', 'any'), cont
 
 // F10 inventario
 router.get('/inventory', authorize('inventory', 'read', 'any'), controller.inventoryIndex);
-router.post('/inventory/:variantId', authorize('inventory', 'update', 'any'), controller.inventoryUpdate);
+router.post('/inventory/:variantId', authorize('inventory', 'update', 'any'), inventoryValidators, controller.inventoryUpdate);
 // pantallas pendientes
 router.get('/orders', authorize('orders', 'read', 'any'), controller.comingSoon);
 router.get('/customers', authorize('customers', 'read', 'any'), controller.comingSoon);

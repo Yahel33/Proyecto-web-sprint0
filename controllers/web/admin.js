@@ -59,26 +59,6 @@ function readProduct(body) {
   };
 }
 
-// valida los campos en el servidor
-function validateProduct(values, req) {
-  const errors = {};
-
-  if (!values.name) {
-    errors.name = req.__('admin.products.errors.name');
-  }
-
-  if (!Product.CATEGORIES.includes(values.category)) {
-    errors.category = req.__('admin.products.errors.category');
-  }
-
-  const price = Number(values.price);
-  if (values.price === '' || !Number.isFinite(price) || price < 0) {
-    errors.price = req.__('admin.products.errors.price');
-  }
-
-  return errors;
-}
-
 function renderProductForm(req, res, status, data) {
   const titleKey = data.isNew
     ? 'admin.products.newTitle'
@@ -126,13 +106,13 @@ function productsNew(req, res) {
 async function productsCreate(req, res, next) {
   try {
     const values = readProduct(req.body);
-    const errors = validateProduct(values, req);
+    const validation = validationResult(req);
 
-    if (Object.keys(errors).length) {
+    if (!validation.isEmpty()) {
       return renderProductForm(req, res, 400, {
         isNew: true,
         values,
-        errors
+        errors: fieldErrorsFromValidation(validation)
       });
     }
 
@@ -174,14 +154,14 @@ async function productsUpdate(req, res, next) {
     if (!product) return next(createError(404));
 
     const values = readProduct(req.body);
-    const errors = validateProduct(values, req);
+    const validation = validationResult(req);
 
-    if (Object.keys(errors).length) {
+    if (!validation.isEmpty()) {
       return renderProductForm(req, res, 400, {
         isNew: false,
         id,
         values,
-        errors
+        errors: fieldErrorsFromValidation(validation)
       });
     }
 
@@ -433,11 +413,6 @@ async function inventoryIndex(req, res, next) {
   }
 }
 
-function isNonNegativeInt(value) {
-  return /^\d+$/.test(value)
-    && Number.isSafeInteger(Number(value));
-}
-
 async function inventoryUpdate(req, res, next) {
   try {
     const variantId = parseId(req.params.variantId);
@@ -451,28 +426,12 @@ async function inventoryUpdate(req, res, next) {
       reserved: String(req.body.reserved ?? '').trim()
     };
 
-    const errors = {};
+    const validation = validationResult(req);
 
-    if (!isNonNegativeInt(values.stock)) {
-      errors.stock = req.__('admin.inventory.errors.stock');
-    }
-
-    if (!isNonNegativeInt(values.reserved)) {
-      errors.reserved = req.__('admin.inventory.errors.reserved');
-    }
-
-    if (
-      !errors.stock
-      && !errors.reserved
-      && Number(values.reserved) > Number(values.stock)
-    ) {
-      errors.reserved = req.__('admin.inventory.errors.reservedOverStock');
-    }
-
-    if (Object.keys(errors).length) {
+    if (!validation.isEmpty()) {
       return await renderInventory(req, res, 400, {
         editing: variantId,
-        errors,
+        errors: fieldErrorsFromValidation(validation),
         values
       });
     }

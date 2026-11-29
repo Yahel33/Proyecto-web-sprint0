@@ -59,7 +59,28 @@
       "rights": "© 2026 Stride-Co. Todos los derechos reservados."
     }
   },
-  "store": {
+  "store": { "home": {
+      "title": "Stride-Co | Tenis para moverte a tu ritmo",
+      "description": "Tenis urbanos, deportivos y esenciales. Conoce la nueva coleccion Stride 2026.",
+      "badge": "NUEVA COLECCION . STRIDE 2026",
+      "heroLine1": "ENCUENTRA TU",
+      "heroLine2": "SIGUIENTE PASO.",
+      "heroText": "Tenis urbanos, deportivos y esenciales para moverte a tu ritmo.",
+      "explore": "Explorar coleccion",
+      "selected": "Seleccionados para ti",
+      "featured": "Destacados",
+      "viewCatalog": "Ver catalogo"
+    },
+    "catalog": {
+      "title": "Catalogo | Stride-Co",
+      "description": "Todos los productos de Stride-Co: running, urbanos y training.",
+      "breadcrumb": "Stride-Co / Tienda",
+      "heading": "Todos los productos",
+      "search": "Buscar producto...",
+      "allCategories": "Todas las categorias",
+      "searchButton": "Buscar",
+      "empty": "No se encontraron productos."
+    },
     "defaultTitle": "Stride & Co. | Tienda",
     "defaultDescription": "Tenis urbanos, deportivos y esenciales para moverte a tu ritmo.",
     "productCard": {

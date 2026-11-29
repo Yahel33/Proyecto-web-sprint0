@@ -59,7 +59,14 @@
       "rights": "© 2026 Stride-Co. All rights reserved."
     }
   },
-  "store": { "home": {
+  "store": {"detail": {
+  "back": "Back to catalog",
+  "selectVariant": "Select variant (size and color)",
+  "variantOption": "Size {{size}} . {{color}} - {{available}} available",
+  "noVariants": "No variants available",
+  "addToCart": "Add to bag",
+  "cartSoon": "The shopping bag will be available soon."
+}, "home": {
       "title": "Stride-Co | Sneakers to move at your pace",
       "description": "Urban, sport and essential sneakers. Discover the new Stride 2026 collection.",
       "badge": "NEW COLLECTION . STRIDE 2026",

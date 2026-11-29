@@ -6,8 +6,8 @@ var controller = require('../../controllers/web/store');
     router.get('/', controller.home);
     router.get('/products', controller.catalog);
 
-// Emilio: F3 detalle de producto
-router.get('/products/:id', controller.comingSoon);
+// F3 detalle de producto
+    router.get('/products/:id', controller.detail);
 
 // sin dueno asignado todavia, placeholder mientras se implementa
 router.get('/cart', controller.comingSoon);

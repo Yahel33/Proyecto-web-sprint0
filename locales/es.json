@@ -59,7 +59,14 @@
       "rights": "© 2026 Stride-Co. Todos los derechos reservados."
     }
   },
-  "store": { "home": {
+  "store": {"detail": {
+  "back": "Volver al catalogo",
+  "selectVariant": "Seleccionar variante (talla y color)",
+  "variantOption": "Talla {{size}} . {{color}} - {{available}} disponibles",
+  "noVariants": "Sin variantes disponibles",
+  "addToCart": "Agregar a la bolsa",
+  "cartSoon": "La bolsa de compra estara disponible proximamente."
+}, "home": { 
       "title": "Stride-Co | Tenis para moverte a tu ritmo",
       "description": "Tenis urbanos, deportivos y esenciales. Conoce la nueva coleccion Stride 2026.",
       "badge": "NUEVA COLECCION . STRIDE 2026",
@@ -183,21 +190,21 @@
     }
   },
   "errors": {
-    "backHome": "Volver al inicio",
+    "backHome": "Back to home",
     "404": {
-      "title": "Pagina no encontrada",
-      "message": "La pagina que buscas no existe o fue movida."
+      "title": "Page not found",
+      "message": "The page you are looking for does not exist or was moved."
     },
     "403": {
-      "title": "Acceso restringido",
-      "message": "No tienes permiso para ver esta pagina."
+      "title": "Restricted access",
+      "message": "You do not have permission to view this page."
     },
     "401": {
-      "message": "Necesitas iniciar sesion para continuar."
+      "message": "You need to sign in to continue."
     },
     "500": {
-      "title": "Error del servidor",
-      "message": "Ocurrio un problema inesperado. Intenta de nuevo mas tarde."
+      "title": "Server error",
+      "message": "Something went wrong. Please try again later."
     }
   }
 }

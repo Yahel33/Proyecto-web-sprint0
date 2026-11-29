@@ -9,6 +9,14 @@ jest.mock('../services/product.service', () => ({
   count: jest.fn()
 }));
 
+jest.mock('../services/variant.service', () => ({
+  count: jest.fn()
+}));
+
+jest.mock('../services/inventory.service', () => ({
+  totalStock: jest.fn()
+}));
+
 jest.mock('../services/order.service', () => ({
   count: jest.fn(),
   recent: jest.fn()
@@ -20,6 +28,8 @@ var request = require('supertest');
 var app = require('../app');
 var sql = require('../models/sql');
 var productService = require('../services/product.service');
+var variantService = require('../services/variant.service');
+var inventoryService = require('../services/inventory.service');
 var orderService = require('../services/order.service');
 var es = require('../locales/es.json');
 
@@ -49,17 +59,19 @@ beforeEach(function () {
 });
 
 describe('F7 dashboard', function () {
-  test('GET /admin responde 200 con los totales y los pedidos recientes', async function () {
+  test('GET /admin responde 200 con las 4 tarjetas y los pedidos recientes', async function () {
     sql.Role.findByPk.mockResolvedValue({
       id: 1,
       name: 'admin',
-      permissions: [{ key: 'products:read:any' }, { key: 'orders:read:any' }]
+      permissions: [{ key: 'products:read:any' }, { key: 'orders:read:any' }, { key: 'inventory:read:any' }]
     });
     productService.count.mockResolvedValue(4);
+    variantService.count.mockResolvedValue(6);
+    inventoryService.totalStock.mockResolvedValue(113);
     orderService.count.mockResolvedValue(7);
     orderService.recent.mockResolvedValue([
       {
-        id: 'ord-1001',
+        id: '652f1a9c3b2a1e4567890abc',
         total: 1899,
         status: 'PAID',
         createdAt: new Date('2026-11-01'),
@@ -74,10 +86,41 @@ describe('F7 dashboard', function () {
     expect(res.status).toBe(200);
     expect(res.type).toBe('text/html');
     expect(res.text).toContain('>4<');
+    expect(res.text).toContain('>6<');
+    expect(res.text).toContain('>113<');
     expect(res.text).toContain('>7<');
+    expect(res.text).toContain('#890ABC');
+    expect(res.text).not.toContain('652f1a9c3b2a1e4567890abc');
     expect(res.text).toContain('Ana Garcia');
     expect(res.text).toContain(es.admin.dashboard.status.PAID);
+    expect(res.text).toContain(es.admin.dashboard.quickActions.products);
+    expect(res.text).toContain(es.admin.dashboard.quickActions.inventory);
+    expect(res.text).toContain(es.admin.dashboard.quickActions.orders);
+    expect(res.text).not.toContain(`<p class="tiny">${es.admin.dashboard.description}</p>`);
+    expect(res.text).toContain(es.admin.breadcrumb);
     expect(orderService.recent).toHaveBeenCalledWith(5);
+  });
+
+  test('sin inventory:read:any no muestra el boton de inventario', async function () {
+    sql.Role.findByPk.mockResolvedValue({
+      id: 1,
+      name: 'admin',
+      permissions: [{ key: 'products:read:any' }, { key: 'orders:read:any' }]
+    });
+    productService.count.mockResolvedValue(0);
+    variantService.count.mockResolvedValue(0);
+    inventoryService.totalStock.mockResolvedValue(0);
+    orderService.count.mockResolvedValue(0);
+    orderService.recent.mockResolvedValue([]);
+
+    var res = await request(app)
+      .get('/admin')
+      .set('Authorization', `Bearer ${adminToken()}`);
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain(es.admin.dashboard.quickActions.products);
+    expect(res.text).not.toContain(es.admin.dashboard.quickActions.inventory);
+    expect(res.text).toContain(es.admin.dashboard.quickActions.orders);
   });
 
   test('sin products:read:any o orders:read:any responde 403', async function () {

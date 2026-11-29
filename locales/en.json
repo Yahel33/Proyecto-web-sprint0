@@ -107,6 +107,8 @@
       "description": "Overview of Stride-Co products and orders.",
       "stats": {
         "products": "Products",
+        "variants": "Variants",
+        "stock": "Units in stock",
         "orders": "Orders"
       },
       "recentOrders": {
@@ -124,6 +126,12 @@
         "SHIPPED": "Shipped",
         "DELIVERED": "Delivered",
         "CANCELLED": "Cancelled"
+      },
+      "quickActions": {
+        "heading": "Quick actions",
+        "products": "Manage products",
+        "inventory": "Check inventory",
+        "orders": "Manage orders"
       }
     },
     "inventory": {

@@ -17,8 +17,10 @@ function comingSoon(req, res) {
 // F7: dashboard de solo lectura, totales y ultimos pedidos
 async function dashboard(req, res, next) {
   try {
-    const [productsTotal, ordersTotal, recentOrders] = await Promise.all([
+    const [productsTotal, variantsTotal, stockTotal, ordersTotal, recentOrders] = await Promise.all([
       productService.count(),
+      variantService.count(),
+      inventoryService.totalStock(),
       orderService.count(),
       orderService.recent(5)
     ]);
@@ -29,6 +31,8 @@ async function dashboard(req, res, next) {
       description: req.__('admin.dashboard.description'),
       stats: {
         products: productsTotal,
+        variants: variantsTotal,
+        stock: stockTotal,
         orders: ordersTotal
       },
       recentOrders

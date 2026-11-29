@@ -107,6 +107,8 @@
       "description": "Resumen de productos y pedidos de Stride-Co.",
       "stats": {
         "products": "Productos",
+        "variants": "Variantes",
+        "stock": "Unidades en stock",
         "orders": "Pedidos"
       },
       "recentOrders": {
@@ -124,6 +126,12 @@
         "SHIPPED": "Enviado",
         "DELIVERED": "Entregado",
         "CANCELLED": "Cancelado"
+      },
+      "quickActions": {
+        "heading": "Acciones rapidas",
+        "products": "Gestionar productos",
+        "inventory": "Consultar inventario",
+        "orders": "Administrar pedidos"
       }
     },
     "inventory": {

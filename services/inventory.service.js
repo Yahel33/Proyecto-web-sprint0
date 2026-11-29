@@ -16,5 +16,8 @@ module.exports = {
 
   findByVariantId: (variantId) => Inventory.findOne({
     where: { variantId }
-  })
+  }),
+
+  // suma de existencias de todas las variantes, para el dashboard
+  totalStock: async () => (await Inventory.sum('stock')) || 0
 };

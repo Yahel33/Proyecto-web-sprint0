@@ -10,6 +10,14 @@ jest.mock('../services/product.service', () => ({
   count: jest.fn()
 }));
 
+jest.mock('../services/variant.service', () => ({
+  count: jest.fn()
+}));
+
+jest.mock('../services/inventory.service', () => ({
+  totalStock: jest.fn()
+}));
+
 jest.mock('../services/order.service', () => ({
   count: jest.fn(),
   recent: jest.fn()
@@ -23,6 +31,8 @@ var sql = require('../models/sql');
 var es = require('../locales/es.json');
 var en = require('../locales/en.json');
 var productService = require('../services/product.service');
+var variantService = require('../services/variant.service');
+var inventoryService = require('../services/inventory.service');
 var orderService = require('../services/order.service');
 
 
@@ -43,6 +53,8 @@ beforeEach(function () {
   jest.clearAllMocks();
   productService.listAll.mockResolvedValue([]);
   productService.count.mockResolvedValue(0);
+  variantService.count.mockResolvedValue(0);
+  inventoryService.totalStock.mockResolvedValue(0);
   orderService.count.mockResolvedValue(0);
   orderService.recent.mockResolvedValue([]);
   sql.User.findByPk.mockResolvedValue({

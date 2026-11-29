@@ -3,8 +3,6 @@ include ../mixins/table
 include ../mixins/statusBadge
 
 block content
-  p.tiny= __('admin.dashboard.description')
-
   .row.g-3.mb-4
     .col-md-6.col-xl-3
       .stat
@@ -15,33 +13,56 @@ block content
     .col-md-6.col-xl-3
       .stat
         .tiny
+          i.bi.bi-tags.me-1
+          = __('admin.dashboard.stats.variants')
+        strong= stats.variants
+    .col-md-6.col-xl-3
+      .stat
+        .tiny
+          i.bi.bi-stack.me-1
+          = __('admin.dashboard.stats.stock')
+        strong= stats.stock
+    .col-md-6.col-xl-3
+      .stat
+        .tiny
           i.bi.bi-receipt.me-1
           = __('admin.dashboard.stats.orders')
         strong= stats.orders
 
-  .card.p-3
-    h5.fw-bold= __('admin.dashboard.recentOrders.heading')
-    -
-      var statusVariant = {
-        PENDING: 'warning',
-        PAID: 'info',
-        SHIPPED: 'primary',
-        DELIVERED: 'success',
-        CANCELLED: 'danger'
-      };
-    +table([
-      __('admin.dashboard.cols.order'),
-      __('admin.dashboard.cols.customer'),
-      __('admin.dashboard.cols.total'),
-      __('admin.dashboard.cols.status')
-    ], recentOrders)
-      each order in recentOrders
-        tr
-          td= order.id
-          td= order.customerName
-          td= formatPrice(order.total)
-          td
-            if order.status
-              +statusBadge(__('admin.dashboard.status.' + order.status), statusVariant[order.status] || 'light')
-            else
-              span -
+  .row.g-4
+    .col-lg-8
+      .card.p-3
+        h5.fw-bold= __('admin.dashboard.recentOrders.heading')
+        -
+          var statusVariant = {
+            PENDING: 'warning',
+            PAID: 'info',
+            SHIPPED: 'primary',
+            DELIVERED: 'success',
+            CANCELLED: 'danger'
+          };
+        +table([
+          __('admin.dashboard.cols.order'),
+          __('admin.dashboard.cols.customer'),
+          __('admin.dashboard.cols.total'),
+          __('admin.dashboard.cols.status')
+        ], recentOrders)
+          each order in recentOrders
+            tr
+              td= '#' + order.id.slice(-6).toUpperCase()
+              td= order.customerName
+              td= formatPrice(order.total)
+              td
+                if order.status
+                  +statusBadge(__('admin.dashboard.status.' + order.status), statusVariant[order.status] || 'light')
+                else
+                  span -
+    .col-lg-4
+      .card.p-3
+        h5.fw-bold= __('admin.dashboard.quickActions.heading')
+        if can('products', 'read', 'any')
+          a.btn.btn-outline-dark.mb-2.d-block(href='/admin/products')= __('admin.dashboard.quickActions.products')
+        if can('inventory', 'read', 'any')
+          a.btn.btn-outline-dark.mb-2.d-block(href='/admin/inventory')= __('admin.dashboard.quickActions.inventory')
+        if can('orders', 'read', 'any')
+          a.btn.btn-outline-dark.d-block(href='/admin/orders')= __('admin.dashboard.quickActions.orders')

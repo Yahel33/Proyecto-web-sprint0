@@ -8,5 +8,7 @@ module.exports = {
 
    countByProduct: (productId) => ProductVariant.count({
     where: { productId }
-  })
+  }),
+
+  count: () => ProductVariant.count()
 };

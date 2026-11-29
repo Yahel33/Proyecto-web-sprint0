@@ -112,7 +112,7 @@ describe('Base SSR', function () {
   });
 
   test('el selector de idioma cambia el html de la tienda a ingles', async function () {
-    var res = await request(app).get('/?lang=en');
+    var res = await request(app).get('/cart?lang=en');
 
     expect(res.status).toBe(200);
     expect(res.text).toContain('lang="en"');
@@ -120,7 +120,7 @@ describe('Base SSR', function () {
   });
 
   test('una pagina proximamente usa su propio title y no el de la capa', async function () {
-    var res = await request(app).get('/products');
+    var res = await request(app).get('/cart');
 
     expect(res.status).toBe(200);
     expect(res.text).toContain(`<title>${es.store.comingSoon.title}</title>`);

@@ -1,3 +1,4 @@
+const { Op } = require('sequelize');
 const { Product } = require('../models/sql');
 
 // centraliza el acceso a Product para que api y web no repitan la consulta
@@ -15,5 +16,37 @@ module.exports = {
     return product.update(data);
   },
 
-  destroy: (id) => Product.destroy({ where: { id } })
-};
+  destroy: (id) => Product.destroy({ where: { id } }),
+
+      // productos destacados para el inicio
+      featured: () => Product.findAll({
+        where: { active: true },
+        order: [['id', 'ASC']],
+        limit: 4
+      }),
+
+      // catalogo con busqueda, categoria y paginacion
+      listActive: async ({ q, category, page, limit = 8 }) => {
+        const where = { active: true };
+        if (q) where.name = { [Op.iLike]: `%${q}%` };
+        if (category && Product.CATEGORIES.includes(category)) where.category = category;
+
+        const current = Math.max(1, parseInt(page, 10) || 1);
+        const { rows, count } = await Product.findAndCountAll({
+          where,
+          order: [['name', 'ASC']],
+          limit,
+          offset: (current - 1) * limit
+        });
+
+        const totalPages = Math.max(1, Math.ceil(count / limit));
+        return {
+          products: rows,
+          pagination: {
+            page: current,
+            totalPages,
+            pages: Array.from({ length: totalPages }, (_, i) => i + 1)
+          }
+        };
+      }
+    };

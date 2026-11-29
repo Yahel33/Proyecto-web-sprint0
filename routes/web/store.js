@@ -2,9 +2,9 @@ var express = require('express');
 var router = express.Router();
 var controller = require('../../controllers/web/store');
 
-// Emilio: F2 inicio y catalogo
-router.get('/', controller.comingSoon);
-router.get('/products', controller.comingSoon);
+// F2 inicio y catalogo
+    router.get('/', controller.home);
+    router.get('/products', controller.catalog);
 
 // Emilio: F3 detalle de producto
 router.get('/products/:id', controller.comingSoon);

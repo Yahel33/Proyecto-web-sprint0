@@ -5,34 +5,37 @@ block content
   p.tiny= __('admin.variants.hint')
 
   -
-    // el prototipo siempre agrega la fila del boton, aunque la lista este vacia
+    var headers = [
+      __('admin.variants.cols.sku'),
+      __('admin.variants.cols.product'),
+      __('admin.variants.cols.size'),
+      __('admin.variants.cols.color'),
+      __('admin.variants.cols.actions')
+    ];
     var canCreate = can('variants', 'create', 'any');
-    var tableRows = variants.length ? variants : (canCreate ? [true] : []);
 
-  +table([
-    __('admin.variants.cols.sku'),
-    __('admin.variants.cols.product'),
-    __('admin.variants.cols.size'),
-    __('admin.variants.cols.color'),
-    __('admin.variants.cols.actions')
-  ], tableRows)
-    each v in variants
+  +table(headers, headers)
+    if variants.length
+      each v in variants
+        tr
+          td
+            code= v.sku
+          td= v.product ? v.product.name : ''
+          td= v.size
+          td= v.color
+          td
+            .d-flex.gap-2
+              if can('variants', 'update', 'any')
+                a.btn.btn-sm.btn-outline-primary(href=`/admin/variants/${v.id}/edit`)= __('admin.variants.edit')
+              if can('variants', 'delete', 'any')
+                form(method='POST', action=`/admin/variants/${v.id}/delete`, data-confirm=__('admin.variants.confirmDelete'))
+                  button.btn.btn-sm.btn-outline-danger(type='submit')= __('admin.variants.delete')
+    else
       tr
-        td
-          code= v.sku
-        td= v.product ? v.product.name : ''
-        td= v.size
-        td= v.color
-        td
-          .d-flex.gap-2
-            if can('variants', 'update', 'any')
-              a.btn.btn-sm.btn-outline-primary(href=`/admin/variants/${v.id}/edit`)= __('admin.variants.edit')
-            if can('variants', 'delete', 'any')
-              form(method='POST', action=`/admin/variants/${v.id}/delete`, data-confirm=__('admin.variants.confirmDelete'))
-                button.btn.btn-sm.btn-outline-danger(type='submit')= __('admin.variants.delete')
+        td.text-center.text-secondary.py-4(colspan=headers.length)= __('common.table.empty')
     if canCreate
       tr
-        td(colspan='5')
+        td(colspan=headers.length)
           a.btn.btn-dark.btn-sm(href='/admin/variants/new')
             i.bi.bi-plus
             = ' ' + __('admin.variants.new')

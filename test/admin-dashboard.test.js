@@ -102,6 +102,26 @@ describe('F7 dashboard', function () {
     expect(orderService.recent).toHaveBeenCalledWith(5);
   });
 
+  test('sin pedidos recientes muestra el mensaje de lista vacia traducido', async function () {
+    sql.Role.findByPk.mockResolvedValue({
+      id: 1,
+      name: 'admin',
+      permissions: [{ key: 'products:read:any' }, { key: 'orders:read:any' }]
+    });
+    productService.count.mockResolvedValue(0);
+    variantService.count.mockResolvedValue(0);
+    inventoryService.totalStock.mockResolvedValue(0);
+    orderService.count.mockResolvedValue(0);
+    orderService.recent.mockResolvedValue([]);
+
+    var res = await request(app)
+      .get('/admin')
+      .set('Authorization', `Bearer ${adminToken()}`);
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain(es.common.table.empty);
+  });
+
   test('sin inventory:read:any no muestra el boton de inventario', async function () {
     sql.Role.findByPk.mockResolvedValue({
       id: 1,

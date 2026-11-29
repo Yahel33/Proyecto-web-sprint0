@@ -131,6 +131,16 @@ describe('F9 administracion de variantes', () => {
     expect(res.text).toContain('href="/admin/variants/new"');
   });
 
+  test('listado vacio muestra el mensaje traducido y el boton de nueva variante', async () => {
+    variantService.findAll.mockResolvedValue([]);
+
+    const res = await authenticated('get', '/admin/variants?lang=es');
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain(es.common.table.empty);
+    expect(res.text).toContain('href="/admin/variants/new"');
+  });
+
   test('sin sesion redirige a /login', async () => {
     const res = await request(app).get('/admin/variants');
 

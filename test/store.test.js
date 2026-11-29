@@ -226,3 +226,17 @@ jest.mock('../models/sql', () => ({
         expect(res.text).not.toContain('salt_key');
       });
     });
+
+    describe('Pantallas Proximamente de la tienda', function () {
+      test.each([
+        '/checkout',
+        '/my/orders',
+        '/my/orders/1/confirmation'
+      ])('GET %s responde 200 con HTML', async function (path) {
+        var res = await request(app).get(path);
+
+        expect(res.status).toBe(200);
+        expect(res.type).toBe('text/html');
+        expect(res.text).toContain(es.store.comingSoon.title);
+      });
+    });

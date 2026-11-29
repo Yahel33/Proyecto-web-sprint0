@@ -556,3 +556,29 @@ describe('F10 administracion de inventario', () => {
     }
   });
 });
+
+describe('Pantallas Proximamente del panel', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    withPermissions([
+      'orders:read:any',
+      'customers:read:any',
+      'users:read:any',
+      'roles:read:any'
+    ]);
+  });
+
+  test.each([
+    '/admin/orders',
+    '/admin/customers',
+    '/admin/users',
+    '/admin/roles'
+  ])('GET %s responde 200 con HTML', async (path) => {
+    const res = await authenticated('get', path);
+
+    expect(res.status).toBe(200);
+    expect(res.type).toBe('text/html');
+    expect(res.text).toContain(es.admin.comingSoon.title);
+  });
+});

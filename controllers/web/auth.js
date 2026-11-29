@@ -1,5 +1,6 @@
 const { validationResult } = require('express-validator');
 const authService = require('../../services/auth.service');
+const { accessControlForRole, accessMethod } = require('../../middlewares/authorize');
 const jwt = require('jsonwebtoken');
 const config = require('config');
 
@@ -26,6 +27,20 @@ function renderLogin(req, res, status, options = {}) {
 
 function showLogin(req, res) {
   renderLogin(req, res, 200, { next: req.query.next });
+}
+
+// F7: el dashboard requiere products:read:any y orders:read:any
+async function canAccessAdminDashboard(roleId) {
+  if (!roleId) return false;
+
+  const authorization = await accessControlForRole(roleId);
+  if (!authorization) return false;
+
+  function can(resource, action, possession) {
+    return authorization.ac.can(authorization.role.name)[accessMethod(action, possession)](resource).granted;
+  }
+
+  return can('products', 'read', 'any') && can('orders', 'read', 'any');
 }
 
 async function login(req, res, next) {
@@ -60,7 +75,12 @@ async function login(req, res, next) {
       maxAge: exp * 1000 - Date.now()
     });
 
-    return res.redirect(isInternalPath(nextPath) ? nextPath : '/admin');
+    if (isInternalPath(nextPath)) {
+      return res.redirect(nextPath);
+    }
+
+    const destination = await canAccessAdminDashboard(user.roleId) ? '/admin' : '/';
+    return res.redirect(destination);
   } catch (error) {
     return next(error);
   }

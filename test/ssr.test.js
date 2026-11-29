@@ -43,7 +43,11 @@ beforeEach(function () {
     password_hash: 'hash-super-secreto',
     salt_key: 'salt-super-secreto'
   });
-  sql.Role.findByPk.mockResolvedValue({ id: 1, name: 'admin', permissions: [] });
+  sql.Role.findByPk.mockResolvedValue({
+    id: 1,
+    name: 'admin',
+    permissions: [{ key: 'products:read:any' }, { key: 'orders:read:any' }]
+  });
 });
 
 describe('Base SSR', function () {
@@ -82,6 +86,22 @@ describe('Base SSR', function () {
 
     var res = await request(app)
       .get('/admin/products')
+      .set('Authorization', `Bearer ${adminToken()}`);
+
+    expect(res.status).toBe(403);
+    expect(res.type).toBe('text/html');
+    expect(res.text).toContain(es.errors['403'].title);
+  });
+
+  test('F7: el dashboard responde 403 si falta orders:read:any', async function () {
+    sql.Role.findByPk.mockResolvedValue({
+      id: 1,
+      name: 'admin',
+      permissions: [{ key: 'products:read:any' }]
+    });
+
+    var res = await request(app)
+      .get('/admin')
       .set('Authorization', `Bearer ${adminToken()}`);
 
     expect(res.status).toBe(403);

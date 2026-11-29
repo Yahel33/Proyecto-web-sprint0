@@ -17,18 +17,18 @@ html(lang=locale)
       .sidebar-label.text-uppercase.tiny.px-3.mb-3= __('admin.sidebar.label')
       -
         var navItems = [
-          { path: '/admin', icon: 'bi-grid', label: __('admin.nav.dashboard'), resource: null },
-          { path: '/admin/products', icon: 'bi-box-seam', label: __('admin.nav.products'), resource: 'products' },
-          { path: '/admin/variants', icon: 'bi-tags', label: __('admin.nav.variants'), resource: 'variants' },
-          { path: '/admin/inventory', icon: 'bi-stack', label: __('admin.nav.inventory'), resource: 'inventory' },
-          { path: '/admin/orders', icon: 'bi-receipt', label: __('admin.nav.orders'), resource: 'orders' },
-          { path: '/admin/customers', icon: 'bi-people', label: __('admin.nav.customers'), resource: 'customers' },
-          { path: '/admin/users', icon: 'bi-person-badge', label: __('admin.nav.users'), resource: 'users' },
-          { path: '/admin/roles', icon: 'bi-key', label: __('admin.nav.roles'), resource: 'roles' }
+          { path: '/admin', icon: 'bi-grid', label: __('admin.nav.dashboard'), resources: ['products', 'orders'] },
+          { path: '/admin/products', icon: 'bi-box-seam', label: __('admin.nav.products'), resources: ['products'] },
+          { path: '/admin/variants', icon: 'bi-tags', label: __('admin.nav.variants'), resources: ['variants'] },
+          { path: '/admin/inventory', icon: 'bi-stack', label: __('admin.nav.inventory'), resources: ['inventory'] },
+          { path: '/admin/orders', icon: 'bi-receipt', label: __('admin.nav.orders'), resources: ['orders'] },
+          { path: '/admin/customers', icon: 'bi-people', label: __('admin.nav.customers'), resources: ['customers'] },
+          { path: '/admin/users', icon: 'bi-person-badge', label: __('admin.nav.users'), resources: ['users'] },
+          { path: '/admin/roles', icon: 'bi-key', label: __('admin.nav.roles'), resources: ['roles'] }
         ];
       nav.nav.flex-column
         each item in navItems
-          if !item.resource || can(item.resource, 'read', 'any')
+          if item.resources.every(function (resource) { return can(resource, 'read', 'any'); })
             a.nav-link(class=currentPath === item.path ? 'active' : '', href=item.path)
               i.bi.me-2(class=item.icon)
               = item.label

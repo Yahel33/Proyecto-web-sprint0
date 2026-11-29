@@ -9,7 +9,12 @@ var webLocals = require('../../middlewares/webLocals');
 router.use(authenticate, webLocals);
 
 // F7: dashboard
-router.get('/', controller.comingSoon);
+router.get(
+  '/',
+  authorize('products', 'read', 'any'),
+  authorize('orders', 'read', 'any'),
+  controller.comingSoon
+);
 
 
 // F8 administracion de productos

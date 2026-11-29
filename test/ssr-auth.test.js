@@ -31,7 +31,11 @@ beforeEach(function () {
   jest.clearAllMocks();
   sql.User.findByPk.mockResolvedValue(demoUser);
   sql.User.findOne.mockResolvedValue(demoUser);
-  sql.Role.findByPk.mockResolvedValue({ id: 1, name: 'admin', permissions: [] });
+  sql.Role.findByPk.mockResolvedValue({
+    id: 1,
+    name: 'admin',
+    permissions: [{ key: 'products:read:any' }, { key: 'orders:read:any' }]
+  });
 });
 
 describe('SSR auth (F1): login y logout', function () {
@@ -81,6 +85,27 @@ describe('SSR auth (F1): login y logout', function () {
     expect(res.headers['set-cookie'][0]).toMatch(/^access_token=/);
     expect(res.headers['set-cookie'][0]).toMatch(/HttpOnly/);
     expect(res.headers['set-cookie'][0]).toMatch(/SameSite=Lax/);
+  });
+
+  test('F7: sin orders:read:any el login manda a / y /admin responde 403', async function () {
+    sql.Role.findByPk.mockResolvedValue({
+      id: 1,
+      name: 'sales',
+      permissions: [{ key: 'products:read:any' }]
+    });
+    verifyPassword.mockResolvedValue(true);
+
+    var agent = request.agent(app);
+    var loginRes = await agent.post('/login').send({ email: demoUser.email, password: 'Admin123' });
+
+    expect(loginRes.status).toBe(302);
+    expect(loginRes.headers.location).toBe('/');
+
+    var res = await agent.get('/admin');
+
+    expect(res.status).toBe(403);
+    expect(res.type).toBe('text/html');
+    expect(res.text).toContain(es.errors['403'].title);
   });
 
   test('ruta protegida sin cookie ni header redirige 302 a /login con el next', async function () {

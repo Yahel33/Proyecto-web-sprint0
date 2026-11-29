@@ -10,12 +10,17 @@ jest.mock('../utils/password', () => ({
   verifyPassword: jest.fn()
 }));
 
+jest.mock('../services/product.service', () => ({
+  featured: jest.fn()
+}));
+
 var request = require('supertest');
 var app = require('../app');
 var sql = require('../models/sql');
 var es = require('../locales/es.json');
 var en = require('../locales/en.json');
 var { verifyPassword } = require('../utils/password');
+var productService = require('../services/product.service');
 
 var demoUser = {
   id: 1,
@@ -36,6 +41,7 @@ beforeEach(function () {
     name: 'admin',
     permissions: [{ key: 'products:read:any' }, { key: 'orders:read:any' }]
   });
+  productService.featured.mockResolvedValue([]);
 });
 
 describe('SSR auth (F1): login y logout', function () {
@@ -85,6 +91,19 @@ describe('SSR auth (F1): login y logout', function () {
     expect(res.headers['set-cookie'][0]).toMatch(/^access_token=/);
     expect(res.headers['set-cookie'][0]).toMatch(/HttpOnly/);
     expect(res.headers['set-cookie'][0]).toMatch(/SameSite=Lax/);
+  });
+
+  test.each([
+    'https://evil.com',
+    '//evil.com',
+    '/\\evil.com'
+  ])('POST /login ignora next inseguro (%s) y redirige a una ruta interna', async function (next) {
+    verifyPassword.mockResolvedValue(true);
+
+    var res = await request(app).post('/login').send({ email: demoUser.email, password: 'Admin123', next: next });
+
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe('/admin');
   });
 
   test('F7: sin orders:read:any el login manda a / y /admin responde 403', async function () {
@@ -143,6 +162,21 @@ describe('SSR auth (F1): login y logout', function () {
     var afterLogout = await agent.get('/admin');
     expect(afterLogout.status).toBe(302);
     expect(afterLogout.headers.location).toBe('/login?next=%2Fadmin');
+  });
+
+  test('el mensaje de logout aparece una sola vez', async function () {
+    verifyPassword.mockResolvedValue(true);
+    var agent = request.agent(app);
+    await agent.post('/login').send({ email: demoUser.email, password: 'Admin123' });
+    await agent.post('/logout');
+
+    var first = await agent.get('/');
+    expect(first.status).toBe(200);
+    expect(first.text).toContain(es.auth.logoutSuccess);
+
+    var second = await agent.get('/');
+    expect(second.status).toBe(200);
+    expect(second.text).not.toContain(es.auth.logoutSuccess);
   });
 
   test('la pagina de login se traduce a ingles con el selector de idioma', async function () {

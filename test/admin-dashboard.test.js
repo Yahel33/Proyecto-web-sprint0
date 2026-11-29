@@ -32,6 +32,7 @@ var variantService = require('../services/variant.service');
 var inventoryService = require('../services/inventory.service');
 var orderService = require('../services/order.service');
 var es = require('../locales/es.json');
+var en = require('../locales/en.json');
 
 function adminToken() {
   return jwt.sign(
@@ -145,5 +146,36 @@ describe('F7 dashboard', function () {
 
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe('/login?next=%2Fadmin');
+  });
+
+  test('se traduce al ingles con el selector de idioma', async function () {
+    sql.Role.findByPk.mockResolvedValue({
+      id: 1,
+      name: 'admin',
+      permissions: [{ key: 'products:read:any' }, { key: 'orders:read:any' }, { key: 'inventory:read:any' }]
+    });
+    productService.count.mockResolvedValue(4);
+    variantService.count.mockResolvedValue(6);
+    inventoryService.totalStock.mockResolvedValue(113);
+    orderService.count.mockResolvedValue(7);
+    orderService.recent.mockResolvedValue([
+      {
+        id: '652f1a9c3b2a1e4567890abc',
+        total: 1899,
+        status: 'PAID',
+        createdAt: new Date('2026-11-01'),
+        customerName: 'Ana Garcia'
+      }
+    ]);
+
+    var res = await request(app)
+      .get('/admin?lang=en')
+      .set('Authorization', `Bearer ${adminToken()}`);
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('lang="en"');
+    expect(res.text).toContain(en.admin.dashboard.stats.products);
+    expect(res.text).toContain(en.admin.dashboard.status.PAID);
+    expect(res.text).toContain(en.admin.dashboard.quickActions.products);
   });
 });

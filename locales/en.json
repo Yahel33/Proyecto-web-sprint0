@@ -59,7 +59,28 @@
       "rights": "© 2026 Stride-Co. All rights reserved."
     }
   },
-  "store": {
+  "store": { "home": {
+      "title": "Stride-Co | Sneakers to move at your pace",
+      "description": "Urban, sport and essential sneakers. Discover the new Stride 2026 collection.",
+      "badge": "NEW COLLECTION . STRIDE 2026",
+      "heroLine1": "FIND YOUR",
+      "heroLine2": "NEXT STEP.",
+      "heroText": "Urban, sport and essential sneakers to move at your pace.",
+      "explore": "Explore collection",
+      "selected": "Picked for you",
+      "featured": "Featured",
+      "viewCatalog": "View catalog"
+    },
+    "catalog": {
+      "title": "Catalog | Stride-Co",
+      "description": "All Stride-Co products: running, urban and training.",
+      "breadcrumb": "Stride-Co / Store",
+      "heading": "All products",
+      "search": "Search product...",
+      "allCategories": "All categories",
+      "searchButton": "Search",
+      "empty": "No products found."
+    },
     "defaultTitle": "Stride & Co. | Store",
     "defaultDescription": "Urban, athletic and everyday sneakers to move at your own pace.",
     "productCard": {

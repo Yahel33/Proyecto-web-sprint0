@@ -39,7 +39,8 @@ html(lang=locale)
             a.btn.btn-outline-dark.btn-sm(href='/login')
               i.bi.bi-box-arrow-in-right.me-1
               = __('layout.nav.signIn')
-    include ../partials/flash
+    .container
+      include ../partials/flash
     block content
     footer.shop-footer.py-5
       .container.d-flex.justify-content-between.flex-wrap.gap-2

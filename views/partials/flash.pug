@@ -1,3 +1,2 @@
 if flash && flash.message
-  .container.pt-3
-    .alert.mb-0(class=`alert-${flash.type || 'info'}`, role='alert')= flash.message
+  .alert.mt-3.mb-4(class=`alert-${flash.type || 'info'}`, role='alert')= flash.message

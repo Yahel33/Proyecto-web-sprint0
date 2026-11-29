@@ -2,6 +2,8 @@
   --ink: #101820;
   --lime: #dfff65;
   --muted: #737b84;
+  --lime-soft: color-mix(in srgb, var(--lime) 35%, white);
+  --lime-dark: #4a6100;
 }
 
 body {
@@ -11,6 +13,13 @@ body {
 
 button {
   transition: .15s;
+}
+
+/* alerta de exito con la paleta del prototipo, no toca alert-danger */
+.alert-success {
+  background-color: var(--lime-soft);
+  border-color: var(--lime);
+  color: var(--lime-dark);
 }
 
 .store-header {

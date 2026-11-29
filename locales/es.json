@@ -56,7 +56,7 @@
       "signIn": "Iniciar sesión"
     },
     "footer": {
-      "links": "Catálogo . Pedidos . Soporte",
+      "links": "Catálogo · Pedidos · Soporte",
       "rights": "© 2026 Stride-Co. Todos los derechos reservados."
     }
   },
@@ -70,7 +70,7 @@
 }, "home": {
       "title": "Stride-Co | Tenis para moverte a tu ritmo",
       "description": "Tenis urbanos, deportivos y esenciales. Conoce la nueva colección Stride 2026.",
-      "badge": "NUEVA COLECCIÓN . STRIDE 2026",
+      "badge": "NUEVA COLECCIÓN · STRIDE 2026",
       "heroLine1": "ENCUENTRA TU",
       "heroLine2": "SIGUIENTE PASO.",
       "heroText": "Tenis urbanos, deportivos y esenciales para moverte a tu ritmo.",

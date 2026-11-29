@@ -66,7 +66,7 @@ Escribe datos con formularios (crear, editar y eliminar, sin modal). Valida que 
 
 | Prototipo | Implementacion |
 | --- | --- |
-| ![Prototipo F9](F9-prototipo.png) | ![Implementacion F9](F9-implementación.png) |
+| ![Prototipo F9](F9-prototipo.png) | ![Implementacion F9](F9-implementacion.png) |
 
 Codigo fuente:
 

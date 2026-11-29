@@ -38,7 +38,7 @@ Codigo fuente:
 <a id="f7"></a>
 ## F7. Dashboard
 
-Lee el total de productos de PostgreSQL (Sequelize) y los pedidos recientes de MongoDB (Mongoose). Requiere los permisos `products:read:any` y `orders:read:any`.
+Muestra 4 tarjetas de totales (Productos, Variantes, Unidades en stock, Pedidos) y la tabla de pedidos recientes, mas las acciones rapidas (Gestionar productos, Consultar inventario, Administrar pedidos) segun los permisos del usuario. Lee productos y variantes de PostgreSQL (Sequelize) y los pedidos recientes de MongoDB (Mongoose). Requiere los permisos `products:read:any` y `orders:read:any`.
 
 | Prototipo | Implementacion |
 | --- | --- |
@@ -58,6 +58,19 @@ Codigo fuente:
 Codigo fuente:
 
 ![Codigo fuente F8](F8-codigo-fuente.png)
+
+<a id="f9"></a>
+## F9. Administracion de variantes
+
+Escribe datos con formularios (crear, editar y eliminar, sin modal). Valida que el SKU sea unico (ignorando la propia variante al editar) y que el producto exista; al crear una variante genera tambien su registro de Inventory en cero (stock y reservado) dentro de la misma transaccion. Solo permite eliminar una variante si su inventario esta en 0 y ningun pedido de MongoDB incluye su producto.
+
+| Prototipo | Implementacion |
+| --- | --- |
+| ![Prototipo F9](F9-prototipo.png) | ![Implementacion F9](F9-implementación.png) |
+
+Codigo fuente:
+
+![Codigo fuente F9](F9-codigo-fuente.png)
 
 <a id="f10"></a>
 ## F10. Inventario

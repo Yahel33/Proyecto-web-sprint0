@@ -291,7 +291,19 @@ Usuarios de demostracion creados por el seed (datos ficticios):
 | `sales@stride.co` | `Sales123` | sales |
 | `user@stride.co` | `User123` | user |
 
-El usuario demo recomendado para cada funcionalidad SSR esta en la tabla de la seccion [Funcionalidades SSR](#funcionalidades-ssr).
+Que usuario demo usar para probar cada funcionalidad SSR:
+
+| Funcionalidad | Usuario demo |
+| --- | --- |
+| F1 Inicio y cierre de sesion | Cualquiera de la tabla anterior |
+| F2 Inicio y catalogo | Publica, sin iniciar sesion |
+| F3 Detalle de producto | Publica, sin iniciar sesion |
+| F7 Dashboard | `admin@stride.co` / `Admin123` |
+| F8 Administracion de productos | `admin@stride.co` / `Admin123` |
+| F9 Administracion de variantes | `admin@stride.co` / `Admin123` |
+| F10 Inventario | `admin@stride.co` / `Admin123` |
+
+El detalle completo (ruta, permiso, responsable y evidencia) de cada funcionalidad esta en la tabla de la seccion [Funcionalidades SSR](#funcionalidades-ssr).
 
 Ejemplo de uso:
 

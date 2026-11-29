@@ -4,7 +4,7 @@ const { body } = require('express-validator');
 const controller = require('../../controllers/web/auth');
 
 const loginValidators = [
-  body('email').trim().isEmail().withMessage((value, { req }) => req.__('auth.validation.emailInvalid')),
+  body('email').trim().toLowerCase().isEmail().withMessage((value, { req }) => req.__('auth.validation.emailInvalid')),
   body('password').notEmpty().withMessage((value, { req }) => req.__('auth.validation.passwordRequired'))
 ];
 

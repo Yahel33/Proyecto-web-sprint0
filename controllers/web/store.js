@@ -1,5 +1,4 @@
 const productService = require('../../services/product.service');
-const { Product } = require('../../models/sql');
 const createError = require('http-errors');
 
 // placeholder para pantallas pendientes de la tienda
@@ -46,7 +45,7 @@ async function catalog(req, res, next) {
       products: result.products,
       pagination: result.pagination,
       buildPageLink: pageLinkBuilder(q, category),
-      categories: Product.CATEGORIES,
+      categories: productService.CATEGORIES,
       q: q || '',
       category: category || ''
     });

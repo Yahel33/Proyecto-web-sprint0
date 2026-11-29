@@ -8,6 +8,7 @@ jest.mock('../models/sql', () => ({
 jest.mock('../models/mongo', () => ({}));
 
 jest.mock('../services/product.service', () => ({
+  CATEGORIES: ['Running', 'Urbanos', 'Training'],
   listAll: jest.fn(),
   findByPk: jest.fn(),
   create: jest.fn(),

@@ -2,7 +2,6 @@ const createError = require('http-errors');
 const { validationResult } = require('express-validator');
 const productService = require('../../services/product.service');
 const variantService = require('../../services/variant.service');
-const { Product, sequelize } = require('../../models/sql');
 const inventoryService = require('../../services/inventory.service');
 const orderService = require('../../services/order.service');
 
@@ -68,7 +67,7 @@ function renderProductForm(req, res, status, data) {
     title: req.__(titleKey),
     pageTitle: req.__(titleKey),
     description: req.__('admin.products.description'),
-    categories: Product.CATEGORIES,
+    categories: productService.CATEGORIES,
     errors: {},
     ...data
   });
@@ -280,14 +279,7 @@ async function variantsCreate(req, res, next) {
       });
     }
 
-    await sequelize.transaction(async (t) => {
-      const variant = await variantService.create(values, { transaction: t });
-      await inventoryService.create({
-        variantId: variant.id,
-        stock: 0,
-        reserved: 0
-      }, { transaction: t });
-    });
+    await variantService.createWithInventory(values);
 
     res.flash('success', req.__('admin.variants.created'));
     res.redirect('/admin/variants');
@@ -364,10 +356,7 @@ async function variantsDelete(req, res, next) {
       return res.redirect('/admin/variants');
     }
 
-    await sequelize.transaction(async (t) => {
-      if (inventory) await inventory.destroy({ transaction: t });
-      await variant.destroy({ transaction: t });
-    });
+    await variantService.destroyWithInventory(variant, inventory);
 
     res.flash('success', req.__('admin.variants.deleted'));
     res.redirect('/admin/variants');

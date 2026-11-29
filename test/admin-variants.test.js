@@ -1,11 +1,7 @@
 jest.mock('../models/sql', () => ({
   User: { findByPk: jest.fn() },
   Role: { findByPk: jest.fn() },
-  Permission: {},
-  Product: { CATEGORIES: ['Running', 'Urbanos', 'Training'] },
-  sequelize: {
-    transaction: jest.fn((callback) => callback({}))
-  }
+  Permission: {}
 }));
 
 jest.mock('../models/mongo', () => ({}));
@@ -18,12 +14,12 @@ jest.mock('../services/product.service', () => ({
 jest.mock('../services/variant.service', () => ({
   findAll: jest.fn(),
   findByPk: jest.fn(),
-  create: jest.fn(),
-  findBySku: jest.fn()
+  findBySku: jest.fn(),
+  createWithInventory: jest.fn(),
+  destroyWithInventory: jest.fn()
 }));
 
 jest.mock('../services/inventory.service', () => ({
-  create: jest.fn(),
   findByVariantId: jest.fn()
 }));
 
@@ -111,17 +107,15 @@ describe('F9 administracion de variantes', () => {
     variantService.findAll.mockResolvedValue([variant]);
     variantService.findByPk.mockResolvedValue({
       ...variant,
-      update: jest.fn().mockResolvedValue({}),
-      destroy: jest.fn().mockResolvedValue(undefined)
+      update: jest.fn().mockResolvedValue({})
     });
-    variantService.create.mockResolvedValue({ id: 99, ...validForm, productId: 1 });
+    variantService.createWithInventory.mockResolvedValue({ id: 99, ...validForm, productId: 1 });
+    variantService.destroyWithInventory.mockResolvedValue(undefined);
     variantService.findBySku.mockResolvedValue(null);
-    inventoryService.create.mockResolvedValue({ variantId: 99, stock: 0, reserved: 0 });
     inventoryService.findByVariantId.mockResolvedValue({
       variantId: 21,
       stock: 0,
-      reserved: 0,
-      destroy: jest.fn().mockResolvedValue(undefined)
+      reserved: 0
     });
     orderService.hasOrdersWithProduct.mockResolvedValue(false);
   });
@@ -163,18 +157,36 @@ describe('F9 administracion de variantes', () => {
 
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe('/admin/variants');
-    expect(variantService.create).toHaveBeenCalledWith(
-      { productId: 1, sku: 'NEW-SKU-1', size: '26', color: 'Rojo' },
-      { transaction: expect.anything() }
-    );
-    expect(inventoryService.create).toHaveBeenCalledWith(
-      { variantId: 99, stock: 0, reserved: 0 },
-      { transaction: expect.anything() }
-    );
+    expect(variantService.createWithInventory).toHaveBeenCalledWith({
+      productId: 1,
+      sku: 'NEW-SKU-1',
+      size: '26',
+      color: 'Rojo'
+    });
+  });
 
-    const variantTransaction = variantService.create.mock.calls[0][1].transaction;
-    const inventoryTransaction = inventoryService.create.mock.calls[0][1].transaction;
-    expect(inventoryTransaction).toBe(variantTransaction);
+  test('mensaje de creacion aparece una sola vez', async () => {
+    const agent = request.agent(app);
+    const authorization = `Bearer ${token()}`;
+
+    const createRes = await agent.post('/admin/variants')
+      .set('Authorization', authorization)
+      .type('form')
+      .send(validForm);
+
+    expect(createRes.status).toBe(302);
+
+    const first = await agent.get('/admin/variants')
+      .set('Authorization', authorization);
+
+    expect(first.status).toBe(200);
+    expect(first.text).toContain(es.admin.variants.created);
+
+    const second = await agent.get('/admin/variants')
+      .set('Authorization', authorization);
+
+    expect(second.status).toBe(200);
+    expect(second.text).not.toContain(es.admin.variants.created);
   });
 
   test('SKU repetido responde 400 y no crea la variante', async () => {
@@ -186,8 +198,7 @@ describe('F9 administracion de variantes', () => {
 
     expect(res.status).toBe(400);
     expect(res.text).toContain(es.admin.variants.errors.skuTaken);
-    expect(variantService.create).not.toHaveBeenCalled();
-    expect(inventoryService.create).not.toHaveBeenCalled();
+    expect(variantService.createWithInventory).not.toHaveBeenCalled();
   });
 
   test('producto inexistente responde 400 y no crea la variante', async () => {
@@ -199,7 +210,7 @@ describe('F9 administracion de variantes', () => {
 
     expect(res.status).toBe(400);
     expect(res.text).toContain(es.admin.variants.errors.product);
-    expect(variantService.create).not.toHaveBeenCalled();
+    expect(variantService.createWithInventory).not.toHaveBeenCalled();
   });
 
   test('editar muestra los valores de la variante', async () => {
@@ -249,7 +260,7 @@ describe('F9 administracion de variantes', () => {
       .send(validForm);
 
     expect(res.status).toBe(403);
-    expect(variantService.create).not.toHaveBeenCalled();
+    expect(variantService.createWithInventory).not.toHaveBeenCalled();
   });
 
   test('listado y formulario se traducen al ingles', async () => {
@@ -267,39 +278,21 @@ describe('F9 administracion de variantes', () => {
     expect(invalid.text).toContain(en.admin.variants.errors.sku);
   });
 
-  test('elimina la variante y su inventario en la misma transaccion', async () => {
-    const inventoryDestroy = jest.fn().mockResolvedValue(undefined);
-    const variantDestroy = jest.fn().mockResolvedValue(undefined);
-
-    variantService.findByPk.mockResolvedValue({ ...variant, destroy: variantDestroy });
-    inventoryService.findByVariantId.mockResolvedValue({
-      variantId: 21,
-      stock: 0,
-      reserved: 0,
-      destroy: inventoryDestroy
-    });
+  test('elimina la variante llamando a destroyWithInventory con la variante y su inventario', async () => {
+    const fetchedVariant = { ...variant };
+    const fetchedInventory = { variantId: 21, stock: 0, reserved: 0 };
+    variantService.findByPk.mockResolvedValue(fetchedVariant);
+    inventoryService.findByVariantId.mockResolvedValue(fetchedInventory);
 
     const res = await authenticated('post', '/admin/variants/21/delete');
 
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe('/admin/variants');
-    expect(variantDestroy).toHaveBeenCalledWith({ transaction: expect.anything() });
-    expect(inventoryDestroy).toHaveBeenCalledWith({ transaction: expect.anything() });
-
-    const variantTransaction = variantDestroy.mock.calls[0][0].transaction;
-    const inventoryTransaction = inventoryDestroy.mock.calls[0][0].transaction;
-    expect(inventoryTransaction).toBe(variantTransaction);
+    expect(variantService.destroyWithInventory).toHaveBeenCalledWith(fetchedVariant, fetchedInventory);
   });
 
   test('rechaza eliminar si el inventario tiene existencias', async () => {
-    const variantDestroy = jest.fn();
-    variantService.findByPk.mockResolvedValue({ ...variant, destroy: variantDestroy });
-    inventoryService.findByVariantId.mockResolvedValue({
-      variantId: 21,
-      stock: 5,
-      reserved: 0,
-      destroy: jest.fn()
-    });
+    inventoryService.findByVariantId.mockResolvedValue({ variantId: 21, stock: 5, reserved: 0 });
 
     const agent = request.agent(app);
     const authorization = `Bearer ${token()}`;
@@ -309,7 +302,7 @@ describe('F9 administracion de variantes', () => {
 
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe('/admin/variants');
-    expect(variantDestroy).not.toHaveBeenCalled();
+    expect(variantService.destroyWithInventory).not.toHaveBeenCalled();
 
     const list = await agent.get('/admin/variants')
       .set('Authorization', authorization);
@@ -318,8 +311,6 @@ describe('F9 administracion de variantes', () => {
   });
 
   test('rechaza eliminar si el producto esta en un pedido', async () => {
-    const variantDestroy = jest.fn();
-    variantService.findByPk.mockResolvedValue({ ...variant, destroy: variantDestroy });
     orderService.hasOrdersWithProduct.mockResolvedValue(true);
 
     const agent = request.agent(app);
@@ -331,7 +322,7 @@ describe('F9 administracion de variantes', () => {
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe('/admin/variants');
     expect(orderService.hasOrdersWithProduct).toHaveBeenCalledWith(variant.productId);
-    expect(variantDestroy).not.toHaveBeenCalled();
+    expect(variantService.destroyWithInventory).not.toHaveBeenCalled();
 
     const list = await agent.get('/admin/variants')
       .set('Authorization', authorization);

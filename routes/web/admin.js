@@ -7,13 +7,12 @@ var { authorize } = require('../../middlewares/authorize');
 var webLocals = require('../../middlewares/webLocals');
 var productService = require('../../services/product.service');
 var variantService = require('../../services/variant.service');
-var { Product } = require('../../models/sql');
 
 // nombre obligatorio, categoria valida y precio numerico mayor o igual a 0
 var productValidators = [
   body('name').trim().notEmpty().withMessage((value, { req }) => req.__('admin.products.errors.name')),
   body('category')
-    .custom((value) => Product.CATEGORIES.includes(value))
+    .custom((value) => productService.CATEGORIES.includes(value))
     .withMessage((value, { req }) => req.__('admin.products.errors.category')),
   body('price')
     .trim()

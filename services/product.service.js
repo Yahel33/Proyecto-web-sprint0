@@ -3,6 +3,12 @@ const { Product } = require('../models/sql');
 
 // centraliza el acceso a Product para que api y web no repitan la consulta
 module.exports = {
+  // categorias validas, para formularios y validacion sin importar el modelo directo
+  // getter: se evalua solo al usarse, no al cargar el modulo
+  get CATEGORIES() {
+    return Product.CATEGORIES;
+  },
+
   findAll: (options) => Product.findAll(options),
   findByPk: (id, options) => Product.findByPk(id, options),
   create: (data) => Product.create(data),

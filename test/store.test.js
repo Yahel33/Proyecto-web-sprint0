@@ -4,7 +4,12 @@ jest.mock('../models/sql', () => ({
       Product: { CATEGORIES: ['Running', 'Urbanos', 'Training'] }
     }));
     jest.mock('../models/mongo', () => ({}));
-    jest.mock('../services/product.service');
+    jest.mock('../services/product.service', () => ({
+      CATEGORIES: ['Running', 'Urbanos', 'Training'],
+      featured: jest.fn(),
+      listActive: jest.fn(),
+      findActiveDetail: jest.fn()
+    }));
 
     var jwt = require('jsonwebtoken');
     var config = require('config');

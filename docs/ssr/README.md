@@ -12,3 +12,47 @@ Capturas de cada funcionalidad SSR: el prototipo original, la implementacion en 
 Codigo fuente:
 
 ![Codigo fuente F1](F1-codigo-fuente.png)
+
+<a id="f2"></a>
+## F2. Inicio y catalogo
+
+| Prototipo | Implementacion |
+| --- | --- |
+| ![Prototipo F2](F2-prototipo.png) | ![Implementacion F2](F2-implementacion.png) |
+
+Codigo fuente:
+
+![Codigo fuente F2](F2-codigo-fuente.png)
+
+<a id="f3"></a>
+## F3. Detalle de producto
+
+| Prototipo | Implementacion |
+| --- | --- |
+| ![Prototipo F3](F3-prototipo.png) | ![Implementacion F3](F3-implementacion.png) |
+
+Codigo fuente:
+
+![Codigo fuente F3](F3-codigo-fuente.png)
+
+<a id="f8"></a>
+## F8. Administracion de productos
+
+| Prototipo | Implementacion |
+| --- | --- |
+| ![Prototipo F8](F8-prototipo.png) | ![Implementacion F8](F8-implementacion.png) |
+
+Codigo fuente:
+
+![Codigo fuente F8](F8-codigo-fuente.png)
+
+<a id="f10"></a>
+## F10. Inventario
+
+| Prototipo | Implementacion |
+| --- | --- |
+| ![Prototipo F10](F10-prototipo.png) | ![Implementacion F10](F10-implementacion.png) |
+
+Codigo fuente:
+
+![Codigo fuente F10](F10-codigo-fuente.png)

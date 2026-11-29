@@ -29,6 +29,10 @@ html(lang=locale)
             span.pill
               i.bi.bi-person-circle
               = ' ' + user.firstName
+            if can('products', 'read', 'any') && can('orders', 'read', 'any')
+              a.btn.btn-outline-dark.btn-sm(href='/admin')
+                i.bi.bi-speedometer2.me-1
+                = __('layout.nav.panel')
             form.d-inline(method='POST', action='/logout')
               button.btn.btn-outline-dark.btn-sm(type='submit')= __('layout.nav.logout')
           else

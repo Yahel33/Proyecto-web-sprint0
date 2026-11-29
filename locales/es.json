@@ -52,6 +52,7 @@
       "orders": "Mis pedidos",
       "cart": "Bolsa",
       "logout": "Cerrar sesion",
+      "panel": "Panel",
       "adminAccess": "Administrador"
     },
     "footer": {

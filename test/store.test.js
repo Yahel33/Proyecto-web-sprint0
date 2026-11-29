@@ -6,11 +6,27 @@ jest.mock('../models/sql', () => ({
     jest.mock('../models/mongo', () => ({}));
     jest.mock('../services/product.service');
 
+    var jwt = require('jsonwebtoken');
+    var config = require('config');
     var request = require('supertest');
     var app = require('../app');
+    var sql = require('../models/sql');
     var productService = require('../services/product.service');
     var es = require('../locales/es.json');
     var en = require('../locales/en.json');
+
+    function sessionToken() {
+      return jwt.sign(
+        { sub: '1' },
+        config.get('jwt.secret'),
+        {
+          expiresIn: '1h',
+          issuer: config.get('jwt.issuer'),
+          audience: config.get('jwt.audience'),
+          algorithm: 'HS256'
+        }
+      );
+    }
 
     var runner = {
       id: 1,
@@ -111,6 +127,38 @@ jest.mock('../models/sql', () => ({
         expect(res.text).not.toContain('salt_key');
       });
     });
+    describe('header de la tienda con autenticacion opcional', function () {
+      test('GET / con cookie valida muestra el nombre y el boton de cerrar sesion', async function () {
+        productService.featured.mockResolvedValue([]);
+        sql.User.findByPk.mockResolvedValue({
+          id: 1,
+          roleId: 1,
+          active: true,
+          firstName: 'Marisol',
+          password_hash: 'hash-super-secreto',
+          salt_key: 'salt-super-secreto'
+        });
+        sql.Role.findByPk.mockResolvedValue({ id: 1, name: 'user', permissions: [] });
+
+        var res = await request(app).get('/').set('Cookie', `access_token=${sessionToken()}`);
+
+        expect(res.status).toBe(200);
+        expect(res.text).toContain('Marisol');
+        expect(res.text).toContain(es.layout.nav.logout);
+        expect(res.text).not.toContain(es.layout.nav.adminAccess);
+      });
+
+      test('GET / con cookie invalida responde 200 como visitante con Administrador', async function () {
+        productService.featured.mockResolvedValue([]);
+
+        var res = await request(app).get('/').set('Cookie', 'access_token=token-invalido');
+
+        expect(res.status).toBe(200);
+        expect(res.text).toContain(es.layout.nav.adminAccess);
+        expect(sql.User.findByPk).not.toHaveBeenCalled();
+      });
+    });
+
     var shoe = {
       id: 1,
       name: 'Stride Runner X',

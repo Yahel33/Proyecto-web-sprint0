@@ -52,6 +52,7 @@
       "orders": "My orders",
       "cart": "Cart",
       "logout": "Log out",
+      "panel": "Panel",
       "adminAccess": "Admin"
     },
     "footer": {

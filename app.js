@@ -22,6 +22,7 @@ var adminRouter = require('./routes/web/admin');
 const i18n = require('./config/i18n');
 const persistLocale = require('./middlewares/localeCookie');
 const flash = require('./middlewares/flash');
+const authenticateOptional = require('./middlewares/authenticateOptional');
 const webLocals = require('./middlewares/webLocals');
 
 var app = express();
@@ -41,6 +42,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(i18n.init);
 app.use(persistLocale);
 app.use(flash);
+app.use(authenticateOptional);
 app.use(webLocals);
 
 app.use('/', indexRouter);

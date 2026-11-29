@@ -93,6 +93,44 @@ describe('SSR auth (F1): login y logout', function () {
     expect(res.headers['set-cookie'][0]).toMatch(/SameSite=Lax/);
   });
 
+  test('POST /login funciona con el correo en mayusculas y con espacios', async function () {
+    verifyPassword.mockResolvedValue(true);
+
+    var res = await request(app).post('/login').send({ email: '  Admin@Stride.co  ', password: 'Admin123' });
+
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe('/admin');
+    expect(sql.User.findOne).toHaveBeenCalledWith({ where: { email: 'admin@stride.co' } });
+  });
+
+  test('credenciales incorrectas conservan en el formulario el correo normalizado', async function () {
+    verifyPassword.mockResolvedValue(false);
+
+    var res = await request(app).post('/login').send({ email: '  Admin@Stride.co  ', password: 'MalaClave1' });
+
+    expect(res.status).toBe(401);
+    expect(res.text).toContain('value="admin@stride.co"');
+  });
+
+  test('POST /api/auth/login funciona con el correo en mayusculas y con espacios', async function () {
+    verifyPassword.mockResolvedValue(true);
+
+    var res = await request(app).post('/api/auth/login').send({ email: '  Admin@Stride.co  ', password: 'Admin123' });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('token');
+    expect(sql.User.findOne).toHaveBeenCalledWith({ where: { email: 'admin@stride.co' } });
+  });
+
+  test('POST /api/auth/login con contrasena incorrecta responde 401', async function () {
+    verifyPassword.mockResolvedValue(false);
+
+    var res = await request(app).post('/api/auth/login').send({ email: demoUser.email, password: 'MalaClave1' });
+
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty('message', es.auth.invalidCredentials);
+  });
+
   test.each([
     'https://evil.com',
     '//evil.com',

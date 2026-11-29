@@ -1,0 +1,28 @@
+extends ../../layouts/admin
+include ../../mixins/formField
+
+block content
+  .card.p-4
+    form(method='POST', action=isNew ? '/admin/variants' : `/admin/variants/${id}`, novalidate)
+      .row
+        .col-md-6.mb-3
+          label.form-label(for='productId')= __('admin.variants.fields.product')
+          select.form-select#productId(name='productId', class=errors.productId ? 'is-invalid' : '')
+            option(value='')= __('admin.variants.selectProduct')
+            each p in products
+              option(value=p.id, selected=Number(values.productId) === p.id)= p.name
+          if errors.productId
+            .invalid-feedback.d-block= errors.productId
+
+        .col-md-6
+          +formField('sku', __('admin.variants.fields.sku'), values.sku, { errors, required: true })
+
+        .col-md-6
+          +formField('size', __('admin.variants.fields.size'), values.size, { errors, required: true })
+
+        .col-md-6
+          +formField('color', __('admin.variants.fields.color'), values.color, { errors, required: true })
+
+      .d-flex.gap-2
+        button.btn.btn-dark(type='submit')= __('admin.variants.save')
+        a.btn.btn-outline-secondary(href='/admin/variants')= __('admin.variants.cancel')

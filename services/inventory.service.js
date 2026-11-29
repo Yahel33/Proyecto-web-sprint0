@@ -4,7 +4,7 @@ const { Inventory } = require('../models/sql');
 module.exports = {
   findAll: (options) => Inventory.findAll(options),
   findByPk: (id, options) => Inventory.findByPk(id, options),
-  create: (data) => Inventory.create(data),
+  create: (data, options) => Inventory.create(data, options),
 
   listWithVariant: () => Inventory.findAll({
     include: [{

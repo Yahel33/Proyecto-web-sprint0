@@ -4,11 +4,13 @@ const { ProductVariant } = require('../models/sql');
 module.exports = {
   findAll: (options) => ProductVariant.findAll(options),
   findByPk: (id, options) => ProductVariant.findByPk(id, options),
-  create: (data) => ProductVariant.create(data),
+  create: (data, options) => ProductVariant.create(data, options),
 
    countByProduct: (productId) => ProductVariant.count({
     where: { productId }
   }),
 
-  count: () => ProductVariant.count()
+  count: () => ProductVariant.count(),
+
+  findBySku: (sku) => ProductVariant.findOne({ where: { sku } })
 };

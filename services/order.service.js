@@ -42,5 +42,11 @@ module.exports = {
         customerName
       };
     });
+  },
+
+  // los pedidos registran productId, no variantId, asi que la revision es a nivel producto
+  hasOrdersWithProduct: async (productId) => {
+    const count = await Order.countDocuments({ 'items.productId': productId });
+    return count > 0;
   }
 };

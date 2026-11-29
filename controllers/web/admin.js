@@ -1,7 +1,8 @@
 const createError = require('http-errors');
+const { validationResult } = require('express-validator');
 const productService = require('../../services/product.service');
 const variantService = require('../../services/variant.service');
-const { Product } = require('../../models/sql');
+const { Product, sequelize } = require('../../models/sql');
 const inventoryService = require('../../services/inventory.service');
 const orderService = require('../../services/order.service');
 
@@ -222,6 +223,179 @@ async function productsDelete(req, res, next) {
   }
 }
 
+function readVariant(body) {
+  return {
+    productId: Number(body.productId),
+    sku: String(body.sku ?? '').trim(),
+    size: String(body.size ?? '').trim(),
+    color: String(body.color ?? '').trim()
+  };
+}
+
+function fieldErrorsFromValidation(validation) {
+  const errors = {};
+  for (const [field, error] of Object.entries(validation.mapped())) {
+    errors[field] = error.msg;
+  }
+  return errors;
+}
+
+async function renderVariantForm(req, res, status, data) {
+  const titleKey = data.isNew
+    ? 'admin.variants.newTitle'
+    : 'admin.variants.editTitle';
+
+  const products = await productService.listAll();
+
+  res.status(status).render('admin/variants/form', {
+    title: req.__(titleKey),
+    pageTitle: req.__(titleKey),
+    description: req.__('admin.variants.description'),
+    products,
+    errors: {},
+    ...data
+  });
+}
+
+async function variantsIndex(req, res, next) {
+  try {
+    const variants = await variantService.findAll({
+      include: [{ association: 'product' }],
+      order: [['id', 'ASC']]
+    });
+
+    res.render('admin/variants/index', {
+      title: req.__('admin.variants.title'),
+      pageTitle: req.__('admin.variants.heading'),
+      description: req.__('admin.variants.description'),
+      variants
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function variantsNew(req, res, next) {
+  try {
+    await renderVariantForm(req, res, 200, {
+      isNew: true,
+      values: { productId: '', sku: '', size: '', color: '' }
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// crea la variante y su inventario en cero en una sola transaccion
+async function variantsCreate(req, res, next) {
+  try {
+    const values = readVariant(req.body);
+    const validation = validationResult(req);
+
+    if (!validation.isEmpty()) {
+      return await renderVariantForm(req, res, 400, {
+        isNew: true,
+        values,
+        errors: fieldErrorsFromValidation(validation)
+      });
+    }
+
+    await sequelize.transaction(async (t) => {
+      const variant = await variantService.create(values, { transaction: t });
+      await inventoryService.create({
+        variantId: variant.id,
+        stock: 0,
+        reserved: 0
+      }, { transaction: t });
+    });
+
+    res.flash('success', req.__('admin.variants.created'));
+    res.redirect('/admin/variants');
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function variantsEdit(req, res, next) {
+  try {
+    const id = parseId(req.params.id);
+    const variant = id && await variantService.findByPk(id);
+
+    if (!variant) return next(createError(404));
+
+    await renderVariantForm(req, res, 200, {
+      isNew: false,
+      id,
+      values: variant
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function variantsUpdate(req, res, next) {
+  try {
+    const id = parseId(req.params.id);
+    if (!id) return next(createError(404));
+
+    const variant = await variantService.findByPk(id);
+    if (!variant) return next(createError(404));
+
+    const values = readVariant(req.body);
+    const validation = validationResult(req);
+
+    if (!validation.isEmpty()) {
+      return await renderVariantForm(req, res, 400, {
+        isNew: false,
+        id,
+        values,
+        errors: fieldErrorsFromValidation(validation)
+      });
+    }
+
+    await variant.update(values);
+
+    res.flash('success', req.__('admin.variants.updated'));
+    res.redirect('/admin/variants');
+  } catch (err) {
+    next(err);
+  }
+}
+
+// solo se elimina sin existencias/reservado y sin pedidos del producto
+async function variantsDelete(req, res, next) {
+  try {
+    const id = parseId(req.params.id);
+    const variant = id && await variantService.findByPk(id);
+
+    if (!variant) return next(createError(404));
+
+    const inventory = await inventoryService.findByVariantId(id);
+
+    if (inventory && (inventory.stock > 0 || inventory.reserved > 0)) {
+      res.flash('danger', req.__('admin.variants.hasStock'));
+      return res.redirect('/admin/variants');
+    }
+
+    const hasOrders = await orderService.hasOrdersWithProduct(variant.productId);
+
+    if (hasOrders) {
+      res.flash('danger', req.__('admin.variants.hasOrders'));
+      return res.redirect('/admin/variants');
+    }
+
+    await sequelize.transaction(async (t) => {
+      if (inventory) await inventory.destroy({ transaction: t });
+      await variant.destroy({ transaction: t });
+    });
+
+    res.flash('success', req.__('admin.variants.deleted'));
+    res.redirect('/admin/variants');
+  } catch (err) {
+    next(err);
+  }
+}
+
 // calcula el disponible en el servidor
 function inventoryRows(items) {
   return items.map((item) => ({
@@ -324,6 +498,12 @@ module.exports = {
   productsEdit,
   productsUpdate,
   productsDelete,
+  variantsIndex,
+  variantsNew,
+  variantsCreate,
+  variantsEdit,
+  variantsUpdate,
+  variantsDelete,
   inventoryIndex,
   inventoryUpdate
 };

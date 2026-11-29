@@ -200,6 +200,46 @@
     "price": "El precio debe ser un número mayor o igual a 0"
   }
 },
+    "variants": {
+      "title": "Variantes | Administración Stride-Co",
+      "heading": "Variantes",
+      "description": "SKU, talla, color y producto relacionado de cada variante.",
+      "hint": "SKU, talla, color y producto relacionado.",
+      "new": "Nueva variante",
+      "newTitle": "Nueva variante",
+      "editTitle": "Editar variante",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "created": "Variante creada",
+      "updated": "Variante actualizada",
+      "deleted": "Variante eliminada",
+      "confirmDelete": "¿Seguro que quieres eliminar esta variante?",
+      "hasStock": "No se puede eliminar: la variante tiene existencias o unidades reservadas en inventario",
+      "hasOrders": "No se puede eliminar: el producto de esta variante aparece en pedidos registrados",
+      "selectProduct": "Selecciona un producto",
+      "cols": {
+        "sku": "SKU",
+        "product": "Producto",
+        "size": "Talla",
+        "color": "Color",
+        "actions": "Acciones"
+      },
+      "fields": {
+        "product": "Producto",
+        "sku": "SKU",
+        "size": "Talla",
+        "color": "Color"
+      },
+      "errors": {
+        "product": "Elige un producto válido",
+        "sku": "El SKU es obligatorio",
+        "skuTaken": "Ese SKU ya está en uso",
+        "size": "La talla es obligatoria",
+        "color": "El color es obligatorio"
+      }
+    },
     "defaultTitle": "Stride & Co. | Administracion",
     "defaultDescription": "Panel administrativo de Stride & Co.",
     "sidebar": {

@@ -175,6 +175,8 @@ button {
   margin-left: 250px;
   padding: 25px 35px;
   min-height: 100vh;
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 .stat {
@@ -196,6 +198,14 @@ button {
 .table td,
 .table th {
   vertical-align: middle;
+}
+
+/* el SKU y los botones de Acciones no deben partirse en varias lineas */
+/* la tabla sigue desplazandose de lado dentro de .table-responsive */
+.table-responsive code,
+.table-responsive td .btn,
+.table-responsive td form {
+  white-space: nowrap;
 }
 
 .admin-top {
@@ -263,6 +273,15 @@ button {
     display: none;
   }
 
+  /* igual que los .nav-link: solo el icono, el texto sigue en el DOM via aria-label/title */
+  .admin-sidebar .btn-outline-light {
+    font-size: 0;
+  }
+
+  .admin-sidebar .btn-outline-light i {
+    font-size: 20px;
+  }
+
   .admin-main {
     margin-left: 75px;
     padding: 20px 14px;
@@ -300,5 +319,28 @@ button {
   .store-nav button,
   .store-nav a {
     font-size: .8rem;
+  }
+
+  /* el bloque de idioma/usuario/cerrar sesion baja debajo del titulo, en una sola fila */
+  .admin-top {
+    flex-wrap: wrap;
+  }
+
+  .admin-top .d-flex {
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+  }
+
+  /* el pill del usuario muestra solo el icono; el nombre sigue en title/aria-label */
+  .pill-name {
+    display: none;
+  }
+
+  /* el boton de cerrar sesion conserva texto e icono en una sola linea */
+  .admin-top form .btn-sm {
+    white-space: nowrap;
   }
 }

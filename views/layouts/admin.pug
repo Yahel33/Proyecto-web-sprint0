@@ -33,7 +33,7 @@ html(lang=locale)
               i.bi.me-2(class=item.icon)
               = item.label
       .mt-4.px-2
-        a.btn.btn-outline-light.w-100.btn-sm(href='/')
+        a.btn.btn-outline-light.w-100.btn-sm(href='/', aria-label=__('admin.nav.backToStore'), title=__('admin.nav.backToStore'))
           i.bi.bi-shop.me-1
           = __('admin.nav.backToStore')
     main.admin-main
@@ -44,12 +44,12 @@ html(lang=locale)
         .d-flex.align-items-center.gap-2
           include ../partials/langSwitch
           if user
-            span.pill
+            span.pill(title=user.firstName, aria-label=user.firstName)
               i.bi.bi-person-circle
-              = ' ' + user.firstName
+              span.pill-name= ' ' + user.firstName
             form.d-inline(method='POST', action='/logout')
-              button.btn.btn-outline-secondary.btn-sm(type='submit')
-                = __('admin.nav.logout') + ' '
+              button.btn.btn-outline-secondary.btn-sm(type='submit', aria-label=__('admin.nav.logout'))
+                span.logout-label= __('admin.nav.logout') + ' '
                 i.bi.bi-box-arrow-right
       include ../partials/flash
       block content

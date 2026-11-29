@@ -1,0 +1,25 @@
+extends ../layouts/store
+
+block content
+  .container.py-5
+    a.btn.btn-link.text-dark.ps-0.mb-3(href='/products')
+      i.bi.bi-arrow-left
+      = ' ' + __('store.detail.back')
+    .row.g-4
+      .col-md-6
+        .shoe-art.rounded-4(style='height:420px')
+      .col-md-6
+        span.tiny.text-uppercase= `${__('admin.products.categories.' + product.category)} / ${product.brand}`
+        h1.fw-bold.mt-2= product.name
+        h3.fw-bold= formatPrice(product.price)
+        p.text-secondary.py-3= product.description
+        label.form-label.fw-semibold(for='variant')= __('store.detail.selectVariant')
+        select.form-select.mb-3#variant
+          each v in variants
+            option(value=v.id, disabled=v.available === 0)= __('store.detail.variantOption', { size: v.size, color: v.color, available: v.available })
+          else
+            option(disabled)= __('store.detail.noVariants')
+        button.btn.btn-dark.btn-lg.w-100(type='button', disabled)
+          i.bi.bi-bag-plus.me-2
+          = __('store.detail.addToCart')
+        p.tiny.mt-2= __('store.detail.cartSoon')

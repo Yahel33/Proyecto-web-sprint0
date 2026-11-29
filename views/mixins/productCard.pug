@@ -3,7 +3,7 @@ mixin productCard(product)
     a.text-decoration-none.text-reset(href=`/products/${product.id}`)
       .product-tile
         .shoe-art
-          span.tag.badge.text-bg-light= product.category
+          span.tag.badge.text-bg-light= __('admin.products.categories.' + product.category)
         .p-3
           .tiny= product.brand
           h5.fw-bold.my-1= product.name

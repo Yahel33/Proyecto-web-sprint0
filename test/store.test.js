@@ -89,3 +89,65 @@ jest.mock('../models/sql', () => ({
         expect(res.text).not.toContain('salt_key');
       });
     });
+    var shoe = {
+      id: 1,
+      name: 'Stride Runner X',
+      brand: 'Stride-Co',
+      category: 'Running',
+      price: 1899,
+      description: 'Ligereza y amortiguacion para tus kilometros diarios',
+      active: true,
+      variants: [
+        { id: 1, sku: 'SR-26-N', size: '26', color: 'Negro', inventory: { stock: 20, reserved: 2 } }
+      ]
+    };
+
+    describe('F3 detalle de producto', function () {
+      test('GET /products/1 muestra el producto y las existencias', async function () {
+        productService.findActiveDetail.mockResolvedValue(shoe);
+
+        var res = await request(app).get('/products/1');
+
+        expect(res.status).toBe(200);
+        expect(res.type).toBe('text/html');
+        expect(res.text).toContain('Stride Runner X');
+        expect(res.text).toContain('<title>Stride Runner X | Stride-Co</title>');
+        expect(res.text).toContain('18 disponibles');
+      });
+
+      test('producto que no existe responde 404', async function () {
+        productService.findActiveDetail.mockResolvedValue(null);
+
+        var res = await request(app).get('/products/999');
+
+        expect(res.status).toBe(404);
+        expect(res.type).toBe('text/html');
+        expect(res.text).toContain(es.errors['404'].title);
+      });
+
+      test('id que no es numero responde 404', async function () {
+        var res = await request(app).get('/products/abc');
+
+        expect(res.status).toBe(404);
+        expect(productService.findActiveDetail).not.toHaveBeenCalled();
+      });
+
+      test('el detalle se muestra en ingles con ?lang=en', async function () {
+        productService.findActiveDetail.mockResolvedValue(shoe);
+
+        var res = await request(app).get('/products/1?lang=en');
+
+        expect(res.status).toBe(200);
+        expect(res.text).toContain(en.store.detail.back);
+        expect(res.text).toContain('18 available');
+      });
+
+      test('el html no contiene password_hash ni salt_key', async function () {
+        productService.findActiveDetail.mockResolvedValue(shoe);
+
+        var res = await request(app).get('/products/1');
+
+        expect(res.text).not.toContain('password_hash');
+        expect(res.text).not.toContain('salt_key');
+      });
+    });

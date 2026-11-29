@@ -217,7 +217,7 @@
       "deleted": "Variante eliminada",
       "confirmDelete": "¿Seguro que quieres eliminar esta variante?",
       "hasStock": "No se puede eliminar: la variante tiene existencias o unidades reservadas en inventario",
-      "hasOrders": "No se puede eliminar: el producto de esta variante aparece en pedidos registrados",
+      "hasOrders": "No se puede eliminar: esta variante aparece en pedidos registrados",
       "selectProduct": "Selecciona un producto",
       "cols": {
         "sku": "SKU",

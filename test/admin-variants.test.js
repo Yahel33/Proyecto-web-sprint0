@@ -24,7 +24,7 @@ jest.mock('../services/inventory.service', () => ({
 }));
 
 jest.mock('../services/order.service', () => ({
-  hasOrdersWithProduct: jest.fn()
+  hasOrdersWithVariant: jest.fn()
 }));
 
 const jwt = require('jsonwebtoken');
@@ -117,7 +117,7 @@ describe('F9 administracion de variantes', () => {
       stock: 0,
       reserved: 0
     });
-    orderService.hasOrdersWithProduct.mockResolvedValue(false);
+    orderService.hasOrdersWithVariant.mockResolvedValue(false);
   });
 
   test('listado responde HTML con el SKU, el producto y el boton de nueva variante', async () => {
@@ -310,8 +310,9 @@ describe('F9 administracion de variantes', () => {
     expect(list.text).toContain(es.admin.variants.hasStock);
   });
 
-  test('rechaza eliminar si el producto esta en un pedido', async () => {
-    orderService.hasOrdersWithProduct.mockResolvedValue(true);
+  test('rechaza eliminar si la variante esta en un pedido', async () => {
+    variantService.findByPk.mockResolvedValue({ ...variant });
+    orderService.hasOrdersWithVariant.mockResolvedValue(true);
 
     const agent = request.agent(app);
     const authorization = `Bearer ${token()}`;
@@ -321,13 +322,25 @@ describe('F9 administracion de variantes', () => {
 
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe('/admin/variants');
-    expect(orderService.hasOrdersWithProduct).toHaveBeenCalledWith(variant.productId);
+    expect(orderService.hasOrdersWithVariant).toHaveBeenCalledWith(variant);
     expect(variantService.destroyWithInventory).not.toHaveBeenCalled();
 
     const list = await agent.get('/admin/variants')
       .set('Authorization', authorization);
 
     expect(list.text).toContain(es.admin.variants.hasOrders);
+  });
+
+  test('elimina otra variante del mismo producto que no esta en el pedido', async () => {
+    variantService.findByPk.mockResolvedValue({ ...variant });
+    orderService.hasOrdersWithVariant.mockResolvedValue(false);
+
+    const res = await authenticated('post', '/admin/variants/21/delete');
+
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe('/admin/variants');
+    expect(orderService.hasOrdersWithVariant).toHaveBeenCalledWith(variant);
+    expect(variantService.destroyWithInventory).toHaveBeenCalled();
   });
 
   test('variante inexistente al eliminar responde 404', async () => {

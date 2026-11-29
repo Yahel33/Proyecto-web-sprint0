@@ -217,7 +217,7 @@
       "deleted": "Variant deleted",
       "confirmDelete": "Are you sure you want to delete this variant?",
       "hasStock": "This variant cannot be deleted: it still has stock or reserved units in inventory",
-      "hasOrders": "This variant cannot be deleted: its product appears in existing orders",
+      "hasOrders": "This variant cannot be deleted: it appears in existing orders",
       "selectProduct": "Select a product",
       "cols": {
         "sku": "SKU",

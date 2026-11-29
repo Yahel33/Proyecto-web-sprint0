@@ -349,7 +349,7 @@ async function variantsDelete(req, res, next) {
       return res.redirect('/admin/variants');
     }
 
-    const hasOrders = await orderService.hasOrdersWithProduct(variant.productId);
+    const hasOrders = await orderService.hasOrdersWithVariant(variant);
 
     if (hasOrders) {
       res.flash('danger', req.__('admin.variants.hasOrders'));

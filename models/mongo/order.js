@@ -2,6 +2,9 @@ const mongoose = require('mongoose');
 
 const itemSchema = new mongoose.Schema({
   productId: { type: Number, required: true },
+  // opcionales para no romper pedidos ya guardados sin estos campos
+  variantId: { type: Number, required: false },
+  sku: { type: String, required: false },
   quantity: { type: Number, required: true, min: 1 },
   unitPrice: { type: Number, required: true, min: 0 }
 }, { _id: false });

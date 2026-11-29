@@ -44,9 +44,18 @@ module.exports = {
     });
   },
 
-  // los pedidos registran productId, no variantId, asi que la revision es a nivel producto
-  hasOrdersWithProduct: async (productId) => {
-    const count = await Order.countDocuments({ 'items.productId': productId });
+  // bloquea por variantId; los items antiguos sin variantId se revisan por productId
+  hasOrdersWithVariant: async (variant) => {
+    const count = await Order.countDocuments({
+      items: {
+        $elemMatch: {
+          $or: [
+            { variantId: variant.id },
+            { variantId: null, productId: variant.productId }
+          ]
+        }
+      }
+    });
     return count > 0;
   }
 };

@@ -121,6 +121,7 @@ async function seed() {
   ];
 
   const productByName = {};
+  const variantBySku = {};
   for (const item of catalog) {
     const product = await Product.create({
       name: item.name,
@@ -138,6 +139,7 @@ async function seed() {
         size: variantData.size,
         color: variantData.color
       });
+      variantBySku[variantData.sku] = variant;
 
       await Inventory.create({
         variantId: variant.id,
@@ -163,13 +165,20 @@ async function seed() {
   });
 
   const runnerX = productByName['Stride Runner X'];
+  const runnerXVariant = variantBySku['RUN-X-BLK-26'];
   await Order.create({
     customerId: cliente._id,
     salesPersonId: userByEmail['sales@stride.co'].id,
     paymentMethod: 'CARD',
     totals: { subtotal: runnerX.price, shipping: 0, discount: 0, total: runnerX.price },
     shippingAddress: { street: 'Av. Principal', number: '100', city: 'Chihuahua', state: 'Chihuahua', postalCode: '31000', country: 'Mexico' },
-    items: [{ productId: runnerX.id, quantity: 1, unitPrice: runnerX.price }],
+    items: [{
+      productId: runnerX.id,
+      variantId: runnerXVariant.id,
+      sku: runnerXVariant.sku,
+      quantity: 1,
+      unitPrice: runnerX.price
+    }],
     statusHistory: [{ status: 'PENDING', changedById: userByEmail['sales@stride.co'].id, note: 'Orden creada' }]
   });
 }

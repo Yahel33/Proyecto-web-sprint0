@@ -11,6 +11,7 @@ jest.mock('../models/mongo', () => ({
   Customer: { findById: jest.fn() },
   Order: {
     findById: jest.fn(),
+    findByIdAndUpdate: jest.fn(),
     findByIdAndDelete: jest.fn()
   }
 }));
@@ -170,5 +171,65 @@ describe('Autorizacion RBAC', function () {
     var res = await requestAs('get', '/api/orders', 3).expect(403);
 
     expect(res.body).toHaveProperty('message', 'Acceso denegado');
+  });
+
+  test('ADMIN puede consultar la orden de otra persona porque tiene orders:read:any', async function () {
+    mongo.Order.findById.mockReturnValue(fakeQuery({
+      _id: '9',
+      customerId: 'customer-9'
+    }));
+
+    var res = await requestAs('get', '/api/orders/9', 1).expect(200);
+
+    expect(res.body.data).toHaveProperty('_id', '9');
+    expect(mongo.Customer.findById).not.toHaveBeenCalled();
+  });
+
+  test('ADMIN puede actualizar la orden de otra persona porque tiene orders:update:any', async function () {
+    mongo.Order.findById.mockReturnValue(fakeQuery({
+      _id: '9',
+      customerId: 'customer-9'
+    }));
+    mongo.Order.findByIdAndUpdate.mockResolvedValue({
+      _id: '9',
+      paymentMethod: 'TRANSFER'
+    });
+
+    var res = await requestAs('put', '/api/orders/9', 1)
+      .send({ paymentMethod: 'TRANSFER' })
+      .expect(200);
+
+    expect(res.body.data).toHaveProperty('paymentMethod', 'TRANSFER');
+    expect(mongo.Customer.findById).not.toHaveBeenCalled();
+  });
+
+  test('un usuario no puede actualizar la orden de otra persona', async function () {
+    mongo.Order.findById.mockReturnValue(fakeQuery({
+      _id: '2',
+      customerId: 'customer-2'
+    }));
+
+    var res = await requestAs('put', '/api/orders/2', 3)
+      .send({ paymentMethod: 'TRANSFER' })
+      .expect(403);
+
+    expect(res.body).toHaveProperty('message', 'Acceso denegado');
+  });
+
+  test('un usuario puede actualizar su propia orden', async function () {
+    mongo.Order.findById.mockReturnValue(fakeQuery({
+      _id: '2',
+      customerId: 'customer-2'
+    }));
+    mongo.Order.findByIdAndUpdate.mockResolvedValue({
+      _id: '2',
+      paymentMethod: 'TRANSFER'
+    });
+
+    var res = await requestAs('put', '/api/orders/2', 2)
+      .send({ paymentMethod: 'TRANSFER' })
+      .expect(200);
+
+    expect(res.body.data).toHaveProperty('paymentMethod', 'TRANSFER');
   });
 });

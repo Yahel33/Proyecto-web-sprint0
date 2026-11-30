@@ -61,17 +61,23 @@ function authorize(resource, action, possession, options = {}) {
       const authorization = await accessControlForRole(req.user.roleId);
       if (!authorization) return forbidden();
 
-      const permission = authorization.ac.can(authorization.role.name)[accessMethod(action, possession)](resource);
-      if (!permission.granted) return forbidden();
+      const can = authorization.ac.can(authorization.role.name);
 
-      if (possession === 'own') {
-        const ownerId = options.getOwnerId
-          ? await options.getOwnerId(req)
-          : req.resourceOwnerId;
+      // con :any del recurso/accion se permite sin comparar el dueño
+      if (can[accessMethod(action, 'any')](resource).granted) {
+        return next();
+      }
 
-        if (ownerId === undefined || ownerId === null || String(ownerId) !== String(req.user.id)) {
-          return forbidden();
-        }
+      if (possession !== 'own' || !can[accessMethod(action, 'own')](resource).granted) {
+        return forbidden();
+      }
+
+      const ownerId = options.getOwnerId
+        ? await options.getOwnerId(req)
+        : req.resourceOwnerId;
+
+      if (ownerId === undefined || ownerId === null || String(ownerId) !== String(req.user.id)) {
+        return forbidden();
       }
 
       return next();

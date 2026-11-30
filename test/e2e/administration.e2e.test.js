@@ -5,12 +5,19 @@ describe('E2E Administracion', () => {
   let adminToken;
   let roleId;
   let permissionId;
+  let userId;
 
   beforeAll(async () => {
     adminToken = await tokenFor('admin');
   });
 
   afterAll(async () => {
+    if (userId) {
+      await api()
+        .delete(`/api/users/${userId}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+    }
+
     if (permissionId) {
       await api()
         .delete(`/api/permissions/${permissionId}`)
@@ -44,6 +51,13 @@ describe('E2E Administracion', () => {
 
     expect(updateRes.status).toBe(200);
     expect(updateRes.body).toHaveProperty('message', es.common.updated);
+
+    const detailRes = await api()
+      .get(`/api/roles/${roleId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(detailRes.status).toBe(200);
+    expect(detailRes.body.data).toHaveProperty('id', roleId);
   });
 
   test('ADMIN crea y consulta un permiso temporal', async () => {
@@ -97,6 +111,66 @@ describe('E2E Administracion', () => {
       expect(user).not.toHaveProperty('password_hash');
       expect(user).not.toHaveProperty('salt_key');
     }
+  });
+
+  test('ADMIN crea un usuario temporal con password hasheado', async () => {
+    const res = await api()
+      .post('/api/users')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        firstName: 'Usuario',
+        lastName: 'E2E',
+        email: `usuario-e2e-${Date.now()}@example.test`,
+        password: 'ClaveTemp123'
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body).toHaveProperty('message', es.common.created);
+    expect(res.body.data).not.toHaveProperty('password');
+    expect(res.body.data).not.toHaveProperty('password_hash');
+    expect(res.body.data).not.toHaveProperty('salt_key');
+
+    userId = res.body.data.id;
+  });
+
+  test('ADMIN consulta el usuario temporal', async () => {
+    const res = await api()
+      .get(`/api/users/${userId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toHaveProperty('id', userId);
+    expect(res.body.data).not.toHaveProperty('password_hash');
+    expect(res.body.data).not.toHaveProperty('salt_key');
+  });
+
+  test('ADMIN cambia la contrasena del usuario y el login funciona con la nueva', async () => {
+    const updateRes = await api()
+      .put(`/api/users/${userId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ password: 'ClaveNueva456', password_hash: 'hackeado', salt_key: 'hackeado' });
+
+    expect(updateRes.status).toBe(200);
+    expect(updateRes.body).toHaveProperty('message', es.common.updated);
+    expect(updateRes.body.data).not.toHaveProperty('password_hash');
+    expect(updateRes.body.data).not.toHaveProperty('salt_key');
+
+    const loginRes = await api()
+      .post('/api/auth/login')
+      .send({ email: updateRes.body.data.email, password: 'ClaveNueva456' });
+
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body).toHaveProperty('token');
+  });
+
+  test('ADMIN elimina el usuario temporal', async () => {
+    const res = await api()
+      .delete(`/api/users/${userId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('message', es.common.deleted);
+    userId = null;
   });
 
   test('datos invalidos de rol devuelven 400', async () => {

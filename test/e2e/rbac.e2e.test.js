@@ -173,6 +173,33 @@ describe('E2E RBAC', () => {
     expect(res.body).toHaveProperty('message', es.common.forbidden);
   });
 
+  test('USER no puede actualizar una orden de otro cliente', async () => {
+    const res = await api()
+      .put(`/api/orders/${foreignOrderId}`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ paymentMethod: 'TRANSFER' });
+
+    expect(res.status).toBe(403);
+    expect(res.body).toHaveProperty('message', es.common.forbidden);
+  });
+
+  test('ADMIN puede consultar y actualizar una orden ajena porque tiene orders:read:any y orders:update:any', async () => {
+    const detailRes = await api()
+      .get(`/api/orders/${foreignOrderId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(detailRes.status).toBe(200);
+    expect(detailRes.body.data).toHaveProperty('_id', foreignOrderId);
+
+    const updateRes = await api()
+      .put(`/api/orders/${foreignOrderId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ paymentMethod: 'TRANSFER' });
+
+    expect(updateRes.status).toBe(200);
+    expect(updateRes.body).toHaveProperty('message', es.common.updated);
+  });
+
   test('USER no puede listar todas las ordenes', async () => {
     const res = await api()
       .get('/api/orders')

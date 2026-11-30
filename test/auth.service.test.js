@@ -1,5 +1,6 @@
 jest.mock('../models/sql', () => ({
-  User: { findOne: jest.fn(), create: jest.fn() }
+  User: { findOne: jest.fn(), create: jest.fn() },
+  Role: { findOne: jest.fn() }
 }));
 
 jest.mock('../utils/password', () => ({
@@ -54,16 +55,43 @@ describe('auth.service: normalizacion del correo', function () {
 
   test('register guarda el correo en minusculas y sin espacios', async function () {
     password.hashPassword.mockResolvedValue({ password_hash: 'hash', salt_key: 'salt' });
+    sql.Role.findOne.mockResolvedValue({ id: 3, name: 'user' });
     sql.User.create.mockResolvedValue({});
 
     await authService.register({
       firstName: 'Nuevo',
       lastName: 'Usuario',
       email: '  Nuevo@Stride.CO  ',
-      roleId: 1,
       password: 'Clave123'
     });
 
     expect(sql.User.create).toHaveBeenCalledWith(expect.objectContaining({ email: 'nuevo@stride.co' }));
+  });
+
+  test('register asigna siempre el rol por defecto e ignora roleId, active, password_hash y salt_key del body', async function () {
+    password.hashPassword.mockResolvedValue({ password_hash: 'hash-real', salt_key: 'salt-real' });
+    sql.Role.findOne.mockResolvedValue({ id: 3, name: 'user' });
+    sql.User.create.mockResolvedValue({});
+
+    await authService.register({
+      firstName: 'Nuevo',
+      lastName: 'Usuario',
+      email: 'nuevo@stride.co',
+      password: 'Clave123',
+      roleId: 1,
+      active: false,
+      password_hash: 'hackeado',
+      salt_key: 'hackeado'
+    });
+
+    expect(sql.Role.findOne).toHaveBeenCalledWith({ where: { name: 'user' } });
+    expect(sql.User.create).toHaveBeenCalledWith({
+      firstName: 'Nuevo',
+      lastName: 'Usuario',
+      email: 'nuevo@stride.co',
+      roleId: 3,
+      password_hash: 'hash-real',
+      salt_key: 'salt-real'
+    });
   });
 });

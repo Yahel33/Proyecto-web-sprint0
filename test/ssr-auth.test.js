@@ -1,6 +1,6 @@
 jest.mock('../models/sql', () => ({
-  User: { findByPk: jest.fn(), findOne: jest.fn() },
-  Role: { findByPk: jest.fn() }
+  User: { findByPk: jest.fn(), findOne: jest.fn(), create: jest.fn() },
+  Role: { findByPk: jest.fn(), findOne: jest.fn() }
 }));
 
 jest.mock('../models/mongo', () => ({}));
@@ -19,7 +19,7 @@ var app = require('../app');
 var sql = require('../models/sql');
 var es = require('../locales/es.json');
 var en = require('../locales/en.json');
-var { verifyPassword } = require('../utils/password');
+var { verifyPassword, hashPassword } = require('../utils/password');
 var productService = require('../services/product.service');
 
 var demoUser = {
@@ -232,5 +232,35 @@ describe('SSR auth (F1): login y logout', function () {
     expect(res.text).not.toContain('salt_key');
     expect(res.text).not.toContain('hash-super-secreto');
     expect(res.text).not.toContain('salt-super-secreto');
+  });
+});
+
+describe('POST /api/auth/register: rol por defecto', function () {
+  test('registrar con roleId del admin crea el usuario con el rol por defecto', async function () {
+    hashPassword.mockResolvedValue({ password_hash: 'hash-nuevo', salt_key: 'salt-nuevo' });
+    sql.Role.findOne.mockResolvedValue({ id: 3, name: 'user' });
+    sql.User.create.mockResolvedValue({ id: 10, email: 'nuevo@stride.co', roleId: 3 });
+
+    var res = await request(app).post('/api/auth/register').send({
+      firstName: 'Nuevo',
+      lastName: 'Cliente',
+      email: 'nuevo@stride.co',
+      password: 'Clave123',
+      roleId: demoUser.roleId,
+      active: false,
+      password_hash: 'hackeado',
+      salt_key: 'hackeado'
+    });
+
+    expect(res.status).toBe(201);
+    expect(sql.Role.findOne).toHaveBeenCalledWith({ where: { name: 'user' } });
+    expect(sql.User.create).toHaveBeenCalledWith({
+      firstName: 'Nuevo',
+      lastName: 'Cliente',
+      email: 'nuevo@stride.co',
+      roleId: 3,
+      password_hash: 'hash-nuevo',
+      salt_key: 'salt-nuevo'
+    });
   });
 });

@@ -1,4 +1,4 @@
-const { User } = require('../models/sql');
+const { User, Role } = require('../models/sql');
 const { hashPassword, verifyPassword } = require('../utils/password');
 const jwt = require('jsonwebtoken');
 const config = require('config');
@@ -8,9 +8,16 @@ function normalizeEmail(email) {
   return String(email ?? '').trim().toLowerCase();
 }
 
-// crea un usuario con la contrasena hasheada, lo usan registro api y futuro alta web
-async function register({ firstName, lastName, email, roleId, password }) {
+// el registro publico siempre usa el rol por defecto, nunca el que venga en el body
+async function defaultRoleId() {
+  const role = await Role.findOne({ where: { name: config.get('auth.defaultRole') } });
+  return role ? role.id : null;
+}
+
+// crea un usuario con la contrasena hasheada, el rol por defecto y sin aceptar active/password_hash/salt_key del body
+async function register({ firstName, lastName, email, password }) {
   const { password_hash, salt_key } = await hashPassword(password);
+  const roleId = await defaultRoleId();
   return User.create({ firstName, lastName, email: normalizeEmail(email), roleId, password_hash, salt_key });
 }
 

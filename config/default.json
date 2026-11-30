@@ -16,6 +16,9 @@
     "issuer": "stride-co",
     "audience": "stride-co-api"
   },
+  "auth": {
+    "defaultRole": "user"
+  },
   "bcrypt": {
     "saltRounds": 10
   },

@@ -62,7 +62,7 @@ Codigo fuente:
 <a id="f9"></a>
 ## F9. Administracion de variantes
 
-Escribe datos con formularios (crear, editar y eliminar, sin modal). Valida que el SKU sea unico (ignorando la propia variante al editar) y que el producto exista; al crear una variante genera tambien su registro de Inventory en cero (stock y reservado) dentro de la misma transaccion. Solo permite eliminar una variante si su inventario esta en 0 y ningun pedido de MongoDB incluye su producto.
+Escribe datos con formularios (crear, editar y eliminar, sin modal). Valida que el SKU sea unico (ignorando la propia variante al editar) y que el producto exista; al crear una variante genera tambien su registro de Inventory en cero (stock y reservado) dentro de la misma transaccion. No se puede eliminar una variante si tiene existencias, unidades reservadas o aparece en algun pedido de MongoDB; esta ultima validacion es por variante, no por producto (una variante sin pedidos se puede eliminar aunque otra variante del mismo producto si tenga pedidos).
 
 | Prototipo | Implementacion |
 | --- | --- |

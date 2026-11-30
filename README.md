@@ -213,7 +213,8 @@ Las rutas web (`routes/web/`) reutilizan el mismo JWT que la API, pero viaja en 
 - El SKU de una variante es unico; crearla o editarla con un SKU repetido responde `400` (F9).
 - Al crear una variante (F9) se crea tambien su `Inventory` inicial en cero (`stock: 0`, `reserved: 0`), en la misma transaccion, para que aparezca de inmediato en Inventario.
 - Un producto con variantes asociadas no se puede eliminar (F8); hay que eliminar o reasignar las variantes primero.
-- Una variante solo se puede eliminar si su inventario esta en cero (`stock` y `reserved`) y si su producto no aparece en ningun pedido de MongoDB (F9).
+- Una variante solo se puede eliminar si su inventario esta en cero (`stock` y `reserved`) y si ninguna orden de MongoDB la incluye; esta validacion es por variante, no por producto (F9).
+- El historial de un pedido (`statusHistory`) nunca se reemplaza: `PUT /api/orders/:id` agrega cada cambio de estado con `$push` (estado, quien lo cambio y fecha del servidor); cualquier `statusHistory` enviado en el body se ignora.
 
 ## Como agregar una pantalla nueva
 
@@ -246,19 +247,24 @@ npm test
 npm run lint
 ```
 
-En total hay 126 pruebas unitarias con mocks, repartidas en estas suites:
+En total hay 171 pruebas unitarias con mocks, repartidas en estas suites:
 
 | Archivo | Cubre |
 | --- | --- |
-| `test/api.test.js`, `test/rbac.test.js` | Endpoints `/api/...` y RBAC del Entregable 2 |
+| `test/api.test.js`, `test/rbac.test.js` | Endpoints `/api/...` y RBAC del Entregable 2, incluido que `:any` permite sin validar dueño en alcance `own` |
+| `test/authorize.test.js` | Pruebas unitarias del middleware `authorize` (alcance `own` vs `any`) |
 | `test/i18n.test.js` | Paridad de claves entre `locales/es.json` y `locales/en.json` |
 | `test/ssr.test.js` | Layouts, paginas de error 404/403/500, selector de idioma, title por pantalla y exclusion de datos sensibles |
-| `test/ssr-auth.test.js` | F1: login, logout, cookie de sesion, redirecciones, proteccion anti open-redirect y flash de un solo uso |
+| `test/ssr-auth.test.js` | F1: login, logout, cookie de sesion, redirecciones, proteccion anti open-redirect, flash de un solo uso y registro con rol por defecto |
+| `test/auth.service.test.js` | Normalizacion del correo y rol por defecto en `auth.service.js` |
+| `test/user.service.test.js` | Lista blanca de campos y regeneracion de salt/hash en `user.service.js` |
 | `test/store.test.js` | F2 y F3: catalogo, busqueda, paginacion y detalle de producto |
-| `test/admin-dashboard.test.js` | F7: dashboard, totales y acciones rapidas segun permisos |
+| `test/admin-dashboard.test.js` | F7: dashboard, totales, fecha por idioma y acciones rapidas segun permisos |
 | `test/admin.test.js` | F8 y F10: productos e inventario (formularios, PRG, flash de un solo uso) |
 | `test/admin-variants.test.js` | F9: variantes (crear, editar, eliminar, reglas de negocio) |
 | `test/variant.service.test.js` | Transacciones de `variant.service.js` (crear/eliminar variante con su inventario) |
+| `test/product.service.test.js` | `product.service.js`: un producto inactivo no aparece en el detalle de la tienda |
+| `test/order.service.test.js` | `order.service.js`: bloqueo de borrado por variante y acumulacion de `statusHistory` con `$push` |
 
 Pruebas E2E contra la API en ejecucion (local o Render):
 
@@ -267,7 +273,7 @@ $env:E2E_BASE_URL="https://stride-co-api-jxd0.onrender.com"
 npm run test:e2e
 ```
 
-Las suites E2E cubren health check, autenticacion, RBAC, los cinco recursos relacionales y los dos documentales, relaciones (una orden devuelve su cliente, un producto sus variantes), i18n, validaciones `400` y la exclusion de campos sensibles. Cada suite limpia los datos que crea. El codigo E2E se genero con Google Antigravity y fue revisado por el equipo; la evidencia esta en [docs/e2e-antigravity.md](docs/e2e-antigravity.md).
+Las suites E2E cubren health check, autenticacion, RBAC (incluido que un `:any` permite a un rol ver o editar un recurso ajeno), el ciclo CRUD completo de los seis recursos relacionales y los dos documentales, relaciones (una orden devuelve su cliente, un producto sus variantes), acumulacion de `statusHistory`, i18n, validaciones `400` y la exclusion de campos sensibles. Cada suite limpia los datos que crea. El codigo E2E se genero con Google Antigravity y fue revisado por el equipo; la evidencia esta en [docs/e2e-antigravity.md](docs/e2e-antigravity.md).
 
 `test/e2e/web.e2e.test.js` recorre el flujo de sesion de la interfaz web contra la aplicacion en ejecucion, usando `request.agent()` de Supertest para conservar las cookies: `POST /login` -> abrir una pagina protegida -> `POST /logout` -> la misma pagina protegida vuelve a redirigir a `/login`.
 

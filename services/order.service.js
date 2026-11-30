@@ -57,5 +57,24 @@ module.exports = {
       }
     });
     return count > 0;
+  },
+
+  // statusHistory nunca se reemplaza: un cambio de estado siempre se agrega con $push
+  // y se ignora cualquier statusHistory que venga en el body
+  update: (id, body, userId) => {
+    const rest = { ...body };
+    delete rest.statusHistory;
+    delete rest.status;
+    delete rest.note;
+
+    const update = {};
+    if (Object.keys(rest).length) update.$set = rest;
+    if (body.status) {
+      update.$push = {
+        statusHistory: { status: body.status, changedById: userId, changedAt: new Date(), note: body.note }
+      };
+    }
+
+    return Order.findByIdAndUpdate(id, update, { new: true, runValidators: true });
   }
 };

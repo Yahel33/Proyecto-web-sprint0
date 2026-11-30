@@ -125,6 +125,33 @@ describe('E2E Clientes y ordenes', () => {
     expect(updateRes.body).toHaveProperty('message', es.common.updated);
   });
 
+  test('dos cambios de estado acumulan en statusHistory y no se puede reemplazar desde el body', async () => {
+    const firstChangeRes = await api()
+      .put(`/api/orders/${orderId}`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ status: 'PAID', note: 'Pago recibido' });
+
+    expect(firstChangeRes.status).toBe(200);
+    expect(firstChangeRes.body.data.statusHistory).toHaveLength(2);
+    expect(firstChangeRes.body.data.statusHistory[0]).toHaveProperty('status', 'PENDING');
+    expect(firstChangeRes.body.data.statusHistory[1]).toHaveProperty('status', 'PAID');
+    expect(firstChangeRes.body.data.statusHistory[1]).toHaveProperty('changedById', userId);
+
+    const secondChangeRes = await api()
+      .put(`/api/orders/${orderId}`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({
+        status: 'SHIPPED',
+        statusHistory: [{ status: 'CANCELLED', changedById: userId }]
+      });
+
+    expect(secondChangeRes.status).toBe(200);
+    expect(secondChangeRes.body.data.statusHistory).toHaveLength(3);
+    expect(secondChangeRes.body.data.statusHistory[0]).toHaveProperty('status', 'PENDING');
+    expect(secondChangeRes.body.data.statusHistory[1]).toHaveProperty('status', 'PAID');
+    expect(secondChangeRes.body.data.statusHistory[2]).toHaveProperty('status', 'SHIPPED');
+  });
+
   test('datos invalidos de cliente devuelven 400 en ingles', async () => {
     const res = await api()
       .post('/api/customers?lang=en')

@@ -116,6 +116,7 @@
       },
       "cols": {
         "order": "Pedido",
+        "date": "Fecha",
         "customer": "Cliente",
         "total": "Total",
         "status": "Estado"

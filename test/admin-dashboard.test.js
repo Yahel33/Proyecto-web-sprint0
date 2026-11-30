@@ -33,6 +33,7 @@ var inventoryService = require('../services/inventory.service');
 var orderService = require('../services/order.service');
 var es = require('../locales/es.json');
 var en = require('../locales/en.json');
+var { formatDate } = require('../utils/format');
 
 function adminToken() {
   return jwt.sign(
@@ -99,6 +100,7 @@ describe('F7 dashboard', function () {
     expect(res.text).toContain(es.admin.dashboard.quickActions.orders);
     expect(res.text).not.toContain(`<p class="tiny">${es.admin.dashboard.description}</p>`);
     expect(res.text).toContain(es.admin.breadcrumb);
+    expect(res.text).toContain(formatDate(new Date('2026-11-01'), 'es'));
     expect(orderService.recent).toHaveBeenCalledWith(5);
   });
 
@@ -197,5 +199,37 @@ describe('F7 dashboard', function () {
     expect(res.text).toContain(en.admin.dashboard.stats.products);
     expect(res.text).toContain(en.admin.dashboard.status.PAID);
     expect(res.text).toContain(en.admin.dashboard.quickActions.products);
+    expect(res.text).toContain(formatDate(new Date('2026-11-01'), 'en'));
+  });
+
+  test('la fecha del pedido se formatea distinto en es y en', async function () {
+    sql.Role.findByPk.mockResolvedValue({
+      id: 1,
+      name: 'admin',
+      permissions: [{ key: 'products:read:any' }, { key: 'orders:read:any' }]
+    });
+    productService.count.mockResolvedValue(1);
+    variantService.count.mockResolvedValue(1);
+    inventoryService.totalStock.mockResolvedValue(1);
+    orderService.count.mockResolvedValue(1);
+    orderService.recent.mockResolvedValue([
+      {
+        id: '652f1a9c3b2a1e4567890abc',
+        total: 1899,
+        status: 'PAID',
+        createdAt: new Date('2026-11-01'),
+        customerName: 'Ana Garcia'
+      }
+    ]);
+
+    var esDate = formatDate(new Date('2026-11-01'), 'es');
+    var enDate = formatDate(new Date('2026-11-01'), 'en');
+    expect(esDate).not.toBe(enDate);
+
+    var esRes = await request(app).get('/admin').set('Authorization', `Bearer ${adminToken()}`);
+    var enRes = await request(app).get('/admin?lang=en').set('Authorization', `Bearer ${adminToken()}`);
+
+    expect(esRes.text).toContain(esDate);
+    expect(enRes.text).toContain(enDate);
   });
 });

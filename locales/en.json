@@ -116,6 +116,7 @@
       },
       "cols": {
         "order": "Order",
+        "date": "Date",
         "customer": "Customer",
         "total": "Total",
         "status": "Status"
